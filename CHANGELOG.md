@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CONTRIBUTING.md states the test policy: every new workflow input or
   behaviour ships with a `tests/validate.sh` check in the same pull
   request.
+- A root `LICENSE` file points to `LICENSE-APACHE` and `LICENSE-MIT`
+  (the licence texts are unchanged); bestpractices.dev only recognises
+  a licence file named `LICENSE` or `COPYING`.
 
 - The README links the project's OpenSSF Best Practices entry
   (bestpractices.dev project 17356), which Scorecard's CII-Best-Practices

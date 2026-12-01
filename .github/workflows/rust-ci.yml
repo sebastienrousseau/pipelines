@@ -39,6 +39,12 @@ on:
         description: 'Comma-separated list of packages to exclude from coverage'
         default: ''
         type: string
+      coverage-engine:
+        description: >-
+          cargo-tarpaulin's engine: 'ptrace' (its Linux default) or 'llvm'
+          (source-based coverage, the instrumentation cargo llvm-cov uses).
+        default: 'ptrace'
+        type: string
       runner:
         description: 'Runner label (e.g. ubuntu-latest, ubuntu-24.04-arm)'
         default: 'ubuntu-latest'
@@ -306,33 +312,50 @@ jobs:
           tool: cargo-tarpaulin@0.37.5
 
       - name: Generate coverage
-        run: |
-          TARPAULIN_ARGS=(--out Lcov --no-fail-fast)
-          if [ -n "${{ inputs.cargo-features }}" ]; then
-            TARPAULIN_ARGS+=(--features "${{ inputs.cargo-features }}")
-          else
-            TARPAULIN_ARGS+=(--all-features)
-          fi
-          if [ -n "${{ inputs.coverage-exclude }}" ]; then
-            IFS=',' read -ra PARTS <<< "${{ inputs.coverage-exclude }}"
-            for part in "${PARTS[@]}"; do
-              TARPAULIN_ARGS+=(--exclude-files "$(echo "$part" | xargs)")
-            done
-          fi
-          if [ -n "${{ inputs.coverage-exclude-packages }}" ]; then
-            TARPAULIN_ARGS+=(--workspace)
-            IFS=',' read -ra PKGS <<< "${{ inputs.coverage-exclude-packages }}"
-            for pkg in "${PKGS[@]}"; do
-              TARPAULIN_ARGS+=(--exclude "$(echo "$pkg" | xargs)")
-            done
-          fi
-          cargo tarpaulin "${TARPAULIN_ARGS[@]}"
         env:
+          FEATURES: ${{ inputs.cargo-features }}
+          EXCLUDE_FILES: ${{ inputs.coverage-exclude }}
+          EXCLUDE_PACKAGES: ${{ inputs.coverage-exclude-packages }}
+          # ptrace maps hits back to lines through the test binary's debug
+          # info, so a change that only alters codegen (a dependency bump)
+          # can make it count lines it skipped before, such as `impl`
+          # headers: frontmatter-gen #76 went from 100% to 99.81% with no
+          # source change. llvm counts the regions rustc's source-based
+          # instrumentation maps, which a codegen change does not move.
+          ENGINE: ${{ inputs.coverage-engine }}
           # -Clink-dead-code keeps tarpaulin's line attribution honest.
           # -Ccodegen-units=1 was also set; measured at ~2s of an 86s step,
           # so it is dropped as needless serialisation rather than as a
           # speedup. The step's cost is tarpaulin's instrumented rebuild.
           RUSTFLAGS: '-Clink-dead-code -Coverflow-checks=off'
+        run: |
+          case "$ENGINE" in
+            ptrace | llvm) ;;
+            *)
+              echo "::error::coverage-engine is '$ENGINE'; use ptrace or llvm"
+              exit 1
+              ;;
+          esac
+          TARPAULIN_ARGS=(--out Lcov --no-fail-fast --engine "$ENGINE")
+          if [ -n "$FEATURES" ]; then
+            TARPAULIN_ARGS+=(--features "$FEATURES")
+          else
+            TARPAULIN_ARGS+=(--all-features)
+          fi
+          if [ -n "$EXCLUDE_FILES" ]; then
+            IFS=',' read -ra PARTS <<< "$EXCLUDE_FILES"
+            for part in "${PARTS[@]}"; do
+              TARPAULIN_ARGS+=(--exclude-files "$(echo "$part" | xargs)")
+            done
+          fi
+          if [ -n "$EXCLUDE_PACKAGES" ]; then
+            TARPAULIN_ARGS+=(--workspace)
+            IFS=',' read -ra PKGS <<< "$EXCLUDE_PACKAGES"
+            for pkg in "${PKGS[@]}"; do
+              TARPAULIN_ARGS+=(--exclude "$(echo "$pkg" | xargs)")
+            done
+          fi
+          cargo tarpaulin "${TARPAULIN_ARGS[@]}"
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

@@ -226,6 +226,8 @@ cosign verify --certificate-identity-regexp='.*' \
 | `run-coverage` | boolean | `false` | Generate coverage report |
 | `run-cross-platform` | boolean | `false` | Test on macOS and Windows |
 | `coverage-exclude` | string | `''` | Files to exclude from coverage |
+| `coverage-exclude-packages` | string | `''` | Comma-separated packages to exclude from coverage |
+| `coverage-engine` | string | `ptrace` | cargo-tarpaulin engine: `ptrace` or `llvm`. `llvm` uses rustc's source-based coverage, whose line counts do not move when only codegen changes (a dependency bump); `ptrace` can start or stop counting lines such as `impl` headers |
 | `runner` | string | `ubuntu-latest` | Runner label |
 | `timeout-minutes` | number | `20` | Timeout for the main job |
 
@@ -240,8 +242,8 @@ cosign verify --certificate-identity-regexp='.*' \
 | `python-versions` | string | `["3.11", "3.12"]` | JSON array for matrix testing |
 | `run-mypy` | boolean | `true` | Run type checking |
 | `run-ruff` | boolean | `true` | Run ruff linting |
-| `ruff-version` | string | `0.16.1` | ruff version. pip and poetry accept only the hash-pinned version in `requirements/ruff.txt`; uv accepts any, and `''` for the latest |
-| `mypy-version` | string | `2.3.0` | mypy version for `pip`, which accepts only the hash-pinned version in `requirements/mypy.txt` |
+| `ruff-version` | string | `0.17.4` | ruff version. pip and poetry accept only the hash-pinned version in `requirements/ruff.txt`; uv accepts any, and `''` for the latest |
+| `mypy-version` | string | `2.4.1` | mypy version for `pip`, which accepts only the hash-pinned version in `requirements/mypy.txt` |
 | `requirements-file` | string | `requirements-dev.txt` | Hash-pinned requirements that `pip` installs before the project (`--no-deps -e .`) |
 | `run-coverage` | boolean | `false` | Generate coverage report |
 | `coverage-threshold` | number | `80` | Minimum coverage % |

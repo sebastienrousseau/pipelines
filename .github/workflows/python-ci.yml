@@ -25,14 +25,14 @@ on:
           an empty string installs the latest release. pip and poetry install
           ruff from the hash-pinned requirements/ruff.txt, so they accept only
           the version locked there (the default).
-        default: '0.16.1'
+        default: '0.17.4'
         type: string
       mypy-version:
         description: >-
           Pinned mypy version for package-manager pip, which installs it from
           the hash-pinned requirements/mypy.txt and accepts only the version
           locked there (the default). poetry and uv run the project's own mypy.
-        default: '2.3.0'
+        default: '2.4.1'
         type: string
       requirements-file:
         description: >-
@@ -89,7 +89,7 @@ jobs:
 
       - name: Install uv
         if: inputs.package-manager == 'uv'
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       # The hash-pinned requirements live in this repository's
       # requirements/ directory and are fetched at the exact commit of
@@ -214,7 +214,7 @@ jobs:
 
       - name: Install uv
         if: inputs.package-manager == 'uv'
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       # The hash-pinned requirements live in this repository's
       # requirements/ directory and are fetched at the exact commit of

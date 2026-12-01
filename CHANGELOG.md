@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.5] - Unreleased
+
+### Added
+
+- **`rust-ci.yml` takes `coverage-engine`** (`ptrace`, the default and
+  the behaviour so far, or `llvm`). tarpaulin's `ptrace` engine maps
+  hits through the test binary's debug info, so a change that only
+  alters codegen can make it count lines it skipped before:
+  frontmatter-gen #76, a dependency-only change, went from 100% to
+  99.81% because two `impl` header lines in `src/error.rs` became
+  "coverable" and missed. With `llvm` (rustc's source-based coverage)
+  the same commit measures 100.00%, 1,065 of 1,065 lines, and the
+  `impl` headers are not counted. The default is unchanged so no caller's
+  numbers move until it opts in.
+
+### Security
+
+- `rust-ci.yml`'s coverage step reads `cargo-features`,
+  `coverage-exclude` and `coverage-exclude-packages` from environment
+  variables instead of expanding them into the script.
+
+### Changed
+
+- Actions updated (Dependabot #27, 10 updates) and the hashed Python
+  tool locks (Dependabot #26). `python-ci.yml`'s `ruff-version` and
+  `mypy-version` defaults follow the new locks, 0.17.4 and 2.4.1, which
+  `tests/validate.sh` checks.
+
+### Documentation
+
+- The README's `rust-ci.yml` inputs table lists
+  `coverage-exclude-packages` and `coverage-engine`.
+
 ## [0.0.4] - 2026-11-07
 
 ### Security

@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://github.com/sebastienrousseau/pipelines/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/pipelines/validate.yml?style=for-the-badge&logo=github" alt="Build" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/pipelines"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/pipelines?style=for-the-badge&label=scorecard" alt="OpenSSF Scorecard" /></a>
+  <a href="https://www.bestpractices.dev/projects/17356"><img src="https://img.shields.io/cii/level/17356?style=for-the-badge&label=best%20practices" alt="OpenSSF Best Practices" /></a>
   <a href="https://github.com/sebastienrousseau/pipelines/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/pipelines?style=for-the-badge&color=fc8d62" alt="Release" /></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=for-the-badge" alt="License" /></a>
 </p>

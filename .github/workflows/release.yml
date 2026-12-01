@@ -189,6 +189,11 @@ jobs:
           path: .
           format: spdx-json
           output-file: ${{ runner.temp }}/sbom.spdx.json
+          # The next step uploads the SBOM to the release. Left on, the
+          # action also downloads every artifact in the run to attach
+          # SBOMs itself, and a build artifact it cannot fetch (Not
+          # Found) failed the job before cargo publish (mdx-gen v0.0.8).
+          upload-release-assets: false
 
       - name: Upload SBOM to release
         if: ${{ !inputs.dry-run }}
@@ -311,6 +316,11 @@ jobs:
           path: .
           format: spdx-json
           output-file: ${{ runner.temp }}/sbom.spdx.json
+          # The next step uploads the SBOM to the release. Left on, the
+          # action also downloads every artifact in the run to attach
+          # SBOMs itself, and a build artifact it cannot fetch (Not
+          # Found) failed the job before cargo publish (mdx-gen v0.0.8).
+          upload-release-assets: false
 
       - name: Upload SBOM to release
         if: ${{ !inputs.dry-run }}
@@ -398,6 +408,11 @@ jobs:
           path: .
           format: spdx-json
           output-file: ${{ runner.temp }}/sbom.spdx.json
+          # The next step uploads the SBOM to the release. Left on, the
+          # action also downloads every artifact in the run to attach
+          # SBOMs itself, and a build artifact it cannot fetch (Not
+          # Found) failed the job before cargo publish (mdx-gen v0.0.8).
+          upload-release-assets: false
 
       - name: Upload SBOM to release
         if: ${{ !inputs.dry-run }}
@@ -498,6 +513,11 @@ jobs:
           path: .
           format: spdx-json
           output-file: ${{ runner.temp }}/sbom.spdx.json
+          # The next step uploads the SBOM to the release. Left on, the
+          # action also downloads every artifact in the run to attach
+          # SBOMs itself, and a build artifact it cannot fetch (Not
+          # Found) failed the job before cargo publish (mdx-gen v0.0.8).
+          upload-release-assets: false
 
       - name: Upload SBOM to release
         if: ${{ !inputs.dry-run }}

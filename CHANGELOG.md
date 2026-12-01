@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.0.6] - Unreleased
 
+### Fixed
+
+- **`release.yml` no longer fails after creating the release.** The
+  SBOM step (`anchore/sbom-action`) also tried to attach SBOMs to the
+  release by downloading every artifact in the run; on mdx-gen v0.0.8 a
+  build artifact came back Not Found and the job stopped before
+  `cargo publish`, leaving a draft release and nothing on crates.io.
+  `upload-release-assets: false` turns that off in the Rust, Python,
+  Node and Go jobs; each job's own "Upload SBOM to release" step still
+  attaches the SBOM.
+
 ### Tests
 
 - `tests/validate.sh` checks `rust-ci.yml`'s `coverage-engine` input

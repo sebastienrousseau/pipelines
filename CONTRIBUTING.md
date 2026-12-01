@@ -50,6 +50,10 @@ Every reusable workflow must:
 
 ## Testing
 
+Every new workflow input or behaviour ships with a check in
+`tests/validate.sh` in the same pull request, and CI runs that script on
+every pull request ("Validate Workflows", a required check on `main`).
+
 Before submitting a PR, validate locally:
 
 ```bash

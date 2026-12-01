@@ -148,6 +148,21 @@ for tool in ruff mypy; do
 done
 
 echo ""
+echo "=== 16. Rust Coverage Engine ==="
+RUST_CI="$WORKFLOWS/rust-ci.yml"
+check "rust-ci.yml declares coverage-engine with default ptrace" \
+  "awk '/^      coverage-engine:/{f=1} f&&/default:/{print; exit}' '$RUST_CI' | grep -q \"'ptrace'\""
+check "rust-ci.yml passes the engine to tarpaulin" \
+  "grep -qF -- '--engine \"\$ENGINE\"' '$RUST_CI'"
+check "rust-ci.yml rejects engines other than ptrace and llvm" \
+  "grep -qF 'ptrace | llvm) ;;' '$RUST_CI'"
+# The coverage step's script must take inputs from env, never `${{ }}`.
+coverage_script_has_expressions() {
+  awk '/name: Generate coverage/{f=1} f&&/run: \|/{r=1; next} f&&r&&/^      - /{exit} f&&r' "$RUST_CI" | grep -q '\${{'
+}
+check "rust-ci.yml coverage script expands no inputs" "! coverage_script_has_expressions"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

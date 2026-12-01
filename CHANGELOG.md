@@ -6,7 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.0.6] - Unreleased
 
+### Tests
+
+- `tests/validate.sh` checks `rust-ci.yml`'s `coverage-engine` input
+  (#28), which shipped in 0.0.5 without a check: the default stays
+  `ptrace`, the step passes `--engine "$ENGINE"`, it rejects values
+  other than `ptrace` and `llvm`, and its script expands no `${{ }}`
+  input. Each check was seen to fail on a copy with that property
+  broken.
+
 ### Documentation
+
+- CONTRIBUTING.md states the test policy: every new workflow input or
+  behaviour ships with a `tests/validate.sh` check in the same pull
+  request.
 
 - The README links the project's OpenSSF Best Practices entry
   (bestpractices.dev project 17356), which Scorecard's CII-Best-Practices

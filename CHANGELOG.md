@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.6] - Unreleased
+
+### Documentation
+
+- The README links the project's OpenSSF Best Practices entry
+  (bestpractices.dev project 17356), which Scorecard's CII-Best-Practices
+  check reads.
+
 ## [0.0.5] - 2026-12-01
 
 ### Added

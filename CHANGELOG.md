@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.0.6] - Unreleased
+## [0.0.6] - 2026-12-02
 
 ### Fixed
 
@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `upload-release-assets: false` turns that off in the Rust, Python,
   Node and Go jobs; each job's own "Upload SBOM to release" step still
   attaches the SBOM.
+- **A bad third-party apt index no longer fails a release.** The
+  runner image's Google Chrome apt source served a bad index and
+  `apt-get update` failed an ssg release on x86_64 only. The
+  cross-toolchain step drops the Google Chrome and Microsoft sources
+  and tolerates a residual update failure; `apt-get install` still
+  fails if a package is unavailable.
 
 ### Tests
 
@@ -25,6 +31,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   other than `ptrace` and `llvm`, and its script expands no `${{ }}`
   input. Each check was seen to fail on a copy with that property
   broken.
+- Two checks cover the apt change: `release.yml` drops both sources
+  and calls `apt-get update` only through the tolerant wrapper.
 
 ### Documentation
 
@@ -34,7 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A root `LICENSE` file points to `LICENSE-APACHE` and `LICENSE-MIT`
   (the licence texts are unchanged); bestpractices.dev only recognises
   a licence file named `LICENSE` or `COPYING`.
-
 - The README links the project's OpenSSF Best Practices entry
   (bestpractices.dev project 17356), which Scorecard's CII-Best-Practices
   check reads.

@@ -163,6 +163,19 @@ coverage_script_has_expressions() {
 check "rust-ci.yml coverage script expands no inputs" "! coverage_script_has_expressions"
 
 echo ""
+echo "=== 17. Release apt Sources ==="
+RELEASE="$WORKFLOWS/release.yml"
+# A third-party apt source on the runner image (Google Chrome) serving a
+# bad index failed `apt-get update`, and with it an ssg release. The
+# cross-toolchain step drops those sources and runs every update through
+# apt_update, which tolerates a residual failure; apt-get install still
+# fails if the package is unavailable.
+check "release.yml drops the Google Chrome and Microsoft apt sources" \
+  "grep -qF '/etc/apt/sources.list.d/google-chrome.list' '$RELEASE' && grep -qF '/etc/apt/sources.list.d/microsoft-prod.list' '$RELEASE'"
+check "release.yml runs apt-get update only through apt_update" \
+  "[ \"\$(grep -c 'sudo apt-get update' '$RELEASE')\" -eq 1 ] && grep -A1 'sudo apt-get update' '$RELEASE' | grep -qF '|| echo'"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

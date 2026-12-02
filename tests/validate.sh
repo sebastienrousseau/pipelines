@@ -158,7 +158,7 @@ check "rust-ci.yml rejects engines other than ptrace and llvm" \
   "grep -qF 'ptrace | llvm) ;;' '$RUST_CI'"
 # The coverage step's script must take inputs from env, never `${{ }}`.
 coverage_script_has_expressions() {
-  awk '/name: Generate coverage/{f=1} f&&/run: \|/{r=1; next} f&&r&&/^      - /{exit} f&&r' "$RUST_CI" | grep -q '\${{'
+  awk '/name: Generate coverage/{f=1} f&&/run: \|/{r=1; next} f&&r&&/^      - /{exit} f&&r' "$RUST_CI" | grep -q '[$]{{'
 }
 check "rust-ci.yml coverage script expands no inputs" "! coverage_script_has_expressions"
 

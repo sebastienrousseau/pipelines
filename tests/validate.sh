@@ -176,6 +176,23 @@ check "release.yml runs apt-get update only through apt_update" \
   "[ \"\$(grep -c 'sudo apt-get update' '$RELEASE')\" -eq 1 ] && grep -A1 'sudo apt-get update' '$RELEASE' | grep -qF '|| echo'"
 
 echo ""
+echo "=== 18. Docs on Cloudflare ==="
+DOCS="$WORKFLOWS/docs.yml"
+# GitHub Pages stays the default, so existing callers are unchanged.
+check "docs.yml host input defaults to pages" \
+  "awk '/^      host:/{f=1} f&&/default:/{print; exit}' '$DOCS' | grep -q \"'pages'\""
+check "docs.yml Pages deploy runs only for host pages" "grep -qF \"inputs.host == 'pages'\" '$DOCS'"
+check "docs.yml Cloudflare deploy runs only for host cloudflare" "grep -qF \"inputs.host == 'cloudflare'\" '$DOCS'"
+check "docs.yml Cloudflare deploy never runs on pull requests" "grep -qF \"github.event_name != 'pull_request'\" '$DOCS'"
+check "docs.yml declares the Cloudflare secrets as optional" \
+  "grep -A2 '^      CLOUDFLARE_API_TOKEN:' '$DOCS' | grep -q 'required: false'"
+# Inputs reach shell scripts through env, never through \${{ }} in run:.
+docs_run_scripts_expand_inputs() {
+  awk '/run: \|/{r=1; next} r&&/^      - |^  [a-z-]+:$/{r=0} r' "$DOCS" | grep -q '[$]{{ *inputs\.'
+}
+check "docs.yml run scripts expand no inputs" "! docs_run_scripts_expand_inputs"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

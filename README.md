@@ -103,7 +103,7 @@ graph TD
 | `release.yml` | Build, attest, SBOM, publish | Rust, Python, Node, Go |
 | `security.yml` | Language-specific audits + CodeQL | All |
 | `docker.yml` | Build, push, sign, scan, attest | All |
-| `docs.yml` | Build and deploy to GitHub Pages | All |
+| `docs.yml` | Build and deploy to GitHub Pages or Cloudflare Workers | All |
 | `labeler.yml` | Auto-label PRs by file path + size | All |
 | `stale.yml` | Mark and close stale issues/PRs | All |
 
@@ -330,12 +330,37 @@ cosign verify --certificate-identity-regexp='.*' \
 | Input | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `type` | string | required | rust, python-mkdocs, python-sphinx, static |
-| `deploy` | boolean | `true` | Deploy to GitHub Pages |
+| `deploy` | boolean | `true` | Deploy the built docs (see `host`) |
+| `host` | string | `pages` | `pages` (GitHub Pages) or `cloudflare` (Workers static assets) |
+| `domain` | string | `''` | Host name served on Cloudflare, e.g. `doc.example.com` (`host: cloudflare`) |
+| `zone` | string | `''` | Cloudflare zone; default: `domain` without its first label |
+| `worker-name` | string | `''` | Worker name; default: `<repository>-docs`, plus `-preview` off the default branch |
 | `working-directory` | string | `.` | Working directory |
 | `python-version` | string | `3.12` | Python version (for Python docs) |
 | `rust-version` | string | `nightly` | Rust toolchain (for Rust docs). Exported as `RUSTUP_TOOLCHAIN` and verified, as in `rust-ci.yml` |
 | `cname` | string | `''` | Custom domain for GitHub Pages |
 | `redirect-crate` | string | `''` | Crate name for redirect (Rust) |
+
+With `host: cloudflare`, pass `secrets: inherit` (the caller needs the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). The default
+branch deploys production on `domain`; any other pushed branch deploys a
+workers.dev preview. Rust docs get a 301 from `/` and `/<crate>` to the
+crate's `index.html` and from each directory URL to its `index.html`
+(rustdoc links files by name), security headers with a Content Security
+Policy that allows rustdoc's inline scripts and handlers by hash, and a
+`noindex` 404 page served with status 404. GitHub Pages stays the default.
+
+```yaml
+  docs:
+    if: github.event_name == 'push'
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    with:
+      type: rust
+      redirect-crate: my_crate
+      host: cloudflare
+      domain: doc.example.com
+    secrets: inherit
+```
 
 </details>
 

@@ -8,9 +8,25 @@ on:
         required: true
         type: string
       deploy:
-        description: 'Deploy to GitHub Pages'
+        description: 'Deploy the built docs (see host)'
         default: true
         type: boolean
+      host:
+        description: 'Where to deploy: pages (GitHub Pages) or cloudflare (Workers static assets)'
+        default: 'pages'
+        type: string
+      domain:
+        description: 'Host name the docs are served on (host: cloudflare), e.g. doc.example.com'
+        default: ''
+        type: string
+      zone:
+        description: 'Cloudflare zone of domain (host: cloudflare); default: domain without its first label'
+        default: ''
+        type: string
+      worker-name:
+        description: 'Worker name (host: cloudflare); default: <repository>-docs, and <repository>-docs-preview off the default branch'
+        default: ''
+        type: string
       working-directory:
         description: 'Working directory'
         default: '.'
@@ -35,6 +51,13 @@ on:
         description: 'Crate name for index.html redirect (Rust only)'
         default: ''
         type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        description: 'Workers deploy token (host: cloudflare)'
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        description: 'Cloudflare account (host: cloudflare)'
+        required: false
 
 permissions: {}
 
@@ -97,15 +120,21 @@ jobs:
           key: docs
           save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
+      # GitHub Pages gets a meta-refresh index and a CNAME; on Cloudflare
+      # the deploy job writes a 301 in _redirects instead.
       - name: Build documentation
         working-directory: ${{ inputs.working-directory }}
+        env:
+          HOST: ${{ inputs.host }}
+          CRATE: ${{ inputs.redirect-crate }}
+          CNAME: ${{ inputs.cname }}
         run: |
           RUSTDOCFLAGS="--cfg docsrs" cargo doc --no-deps --all-features --workspace
-          if [ -n "${{ inputs.redirect-crate }}" ]; then
-            echo '<html><head><meta http-equiv="refresh" content="0; url=/${{ inputs.redirect-crate }}/"></head><body></body></html>' > target/doc/index.html
+          if [ "$HOST" = pages ] && [ -n "$CRATE" ]; then
+            echo "<html><head><meta http-equiv=\"refresh\" content=\"0; url=/$CRATE/\"></head><body></body></html>" > target/doc/index.html
           fi
-          if [ -n "${{ inputs.cname }}" ]; then
-            echo '${{ inputs.cname }}' > target/doc/CNAME
+          if [ "$HOST" = pages ] && [ -n "$CNAME" ]; then
+            echo "$CNAME" > target/doc/CNAME
           fi
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -246,6 +275,7 @@ jobs:
     if: |
       always() &&
       inputs.deploy &&
+      inputs.host == 'pages' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (needs.build-rust.result == 'success' ||
        needs.build-mkdocs.result == 'success' ||
@@ -261,3 +291,153 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Workers static assets, no Worker script. The default branch deploys
+  # production on inputs.domain; any other pushed branch deploys a
+  # workers.dev preview. Rust docs get a 301 from / to the crate, a 301
+  # from each directory URL to its index.html (rustdoc links files by
+  # name, so html_handling is none), security headers, and a noindex
+  # 404 page served with status 404.
+  deploy-cloudflare:
+    name: Deploy to Cloudflare Workers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [build-rust, build-mkdocs, build-sphinx, build-static]
+    if: |
+      always() &&
+      inputs.deploy &&
+      inputs.host == 'cloudflare' &&
+      github.event_name != 'pull_request' &&
+      (needs.build-rust.result == 'success' ||
+       needs.build-mkdocs.result == 'success' ||
+       needs.build-sphinx.result == 'success' ||
+       needs.build-static.result == 'success')
+    permissions:
+      actions: read
+    env:
+      WRANGLER_VERSION: '4.168.0'
+      TYPE: ${{ inputs.type }}
+      DOMAIN: ${{ inputs.domain }}
+      ZONE: ${{ inputs.zone }}
+      WORKER: ${{ inputs.worker-name }}
+      CRATE: ${{ inputs.redirect-crate }}
+      REPO: ${{ github.event.repository.name }}
+      PRODUCTION: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact
+
+      - name: Unpack the site and add the host files
+        run: |
+          set -euo pipefail
+          if [ -z "$DOMAIN" ]; then
+            echo "::error::host: cloudflare needs the domain input"
+            exit 1
+          fi
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          tar -xf "$RUNNER_TEMP/artifact/artifact.tar" -C "$site"
+          rm -f "$site/CNAME" "$site/.nojekyll"
+          if [ "$TYPE" = rust ]; then
+            {
+              echo "# rustdoc links files by name; a directory URL goes to its index.html."
+              if [ -n "$CRATE" ]; then
+                rm -f "$site/index.html"
+                echo "/ /$CRATE/index.html 301"
+                echo "/$CRATE /$CRATE/index.html 301"
+              fi
+              echo "/*/ /:splat/index.html 301"
+            } > "$site/_redirects"
+            # rustdoc's inline scripts (a font preload that differs only by
+            # page depth) and inline handlers (history.back() on the help
+            # and settings pages) are few and fixed: allow each by hash.
+            hashes=$(python3 - "$site" <<'PY'
+          import base64, hashlib, pathlib, re, sys
+          script = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S)
+          handler = re.compile(r'\son[a-z]+="([^"]*)"')
+          found = set()
+          for page in pathlib.Path(sys.argv[1]).rglob("*.html"):
+              text = page.read_text(encoding="utf-8", errors="replace")
+              found.update(script.findall(text))
+              found.update(handler.findall(text))
+          digest = lambda s: base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+          print(" ".join(sorted(f"'sha256-{digest(s)}'" for s in found if s.strip())))
+          PY
+            )
+            echo "inline script and handler hashes: $(wc -w <<<"$hashes")"
+            # Style attributes are rustdoc's own (table alignment).
+            csp="default-src 'self'; script-src 'self' 'unsafe-hashes' $hashes;"
+            csp="$csp style-src 'self'; style-src-attr 'unsafe-inline';"
+            csp="$csp img-src 'self' data: https:; font-src 'self'; connect-src 'self';"
+            csp="$csp object-src 'none'; base-uri 'self'; form-action 'self';"
+            csp="$csp frame-ancestors 'none'; upgrade-insecure-requests"
+            cat > "$site/_headers" <<EOF
+          /*
+            Content-Security-Policy: $csp
+            Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+            X-Content-Type-Options: nosniff
+            Referrer-Policy: strict-origin-when-cross-origin
+            Permissions-Policy: camera=(), geolocation=(), microphone=()
+
+          /static.files/*
+            Cache-Control: public, max-age=31536000, immutable
+          EOF
+          fi
+          if [ ! -f "$site/404.html" ]; then
+            home="/${CRATE:+$CRATE/index.html}"
+            printf '%s\n' '<!DOCTYPE html>' '<html lang="en">' '<head>' \
+              '<meta charset="utf-8">' \
+              '<meta name="viewport" content="width=device-width, initial-scale=1">' \
+              '<meta name="robots" content="noindex">' '<link rel="icon" href="data:,">' \
+              "<title>Page not found | $DOMAIN</title>" '</head>' '<body>' \
+              '<main>' '<h1>Page not found</h1>' \
+              "<p>This page is not in the documentation. <a href=\"$home\">Go to the start</a>.</p>" \
+              '</main>' '</body>' '</html>' > "$site/404.html"
+          fi
+          # Workers static assets: at most 100,000 files, 25 MiB each.
+          files=$(find "$site" -type f | wc -l)
+          big=$(find "$site" -type f -size +25M)
+          echo "$files files"
+          if [ "$files" -gt 100000 ] || [ -n "$big" ]; then
+            echo "::error::the site exceeds the Workers static assets limits: $big"
+            exit 1
+          fi
+
+      - name: Write the Wrangler configuration
+        run: |
+          set -euo pipefail
+          zone="${ZONE:-${DOMAIN#*.}}"
+          name="${WORKER:-$REPO-docs}"
+          handling=auto-trailing-slash
+          [ "$TYPE" = rust ] && handling=none
+          if [ "$PRODUCTION" = true ]; then
+            routes=$(jq -nc --arg d "$DOMAIN/*" --arg z "$zone" '[{pattern: $d, zone_name: $z}]')
+            dev=false
+          else
+            name="$name-preview"
+            routes='[]'
+            dev=true
+          fi
+          jq -n --arg name "$name" --arg dir "$RUNNER_TEMP/site" --arg h "$handling" \
+            --argjson routes "$routes" --argjson dev "$dev" '{
+              name: $name, compatibility_date: "2026-11-30",
+              workers_dev: $dev, preview_urls: false, send_metrics: false,
+              routes: $routes,
+              assets: {directory: $dir, html_handling: $h, not_found_handling: "404-page"}
+            }' > "$RUNNER_TEMP/wrangler.json"
+          cat "$RUNNER_TEMP/wrangler.json"
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::host: cloudflare needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (secrets: inherit)"
+            exit 1
+          fi
+          cd "$RUNNER_TEMP"
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy -c "$RUNNER_TEMP/wrangler.json"

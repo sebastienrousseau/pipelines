@@ -99,13 +99,16 @@ jobs:
 
       - name: Build documentation
         working-directory: ${{ inputs.working-directory }}
+        env:
+          CRATE: ${{ inputs.redirect-crate }}
+          CNAME: ${{ inputs.cname }}
         run: |
           RUSTDOCFLAGS="--cfg docsrs" cargo doc --no-deps --all-features --workspace
-          if [ -n "${{ inputs.redirect-crate }}" ]; then
-            echo '<html><head><meta http-equiv="refresh" content="0; url=/${{ inputs.redirect-crate }}/"></head><body></body></html>' > target/doc/index.html
+          if [ -n "$CRATE" ]; then
+            echo "<html><head><meta http-equiv=\"refresh\" content=\"0; url=/$CRATE/\"></head><body></body></html>" > target/doc/index.html
           fi
-          if [ -n "${{ inputs.cname }}" ]; then
-            echo '${{ inputs.cname }}' > target/doc/CNAME
+          if [ -n "$CNAME" ]; then
+            echo "$CNAME" > target/doc/CNAME
           fi
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

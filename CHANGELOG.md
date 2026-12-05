@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.7] - Unreleased
+
+### Added
+
+- **`docs.yml` can deploy to Cloudflare Workers.** `host: cloudflare`
+  with `domain:` (and `secrets: inherit`) deploys the built docs as
+  Workers static assets instead of GitHub Pages: production on the
+  domain from the default branch, a workers.dev preview from any other
+  pushed branch, never from a pull request. Rust docs get real 301s
+  (`/` and `/<crate>` to the crate's `index.html`, each directory URL
+  to its `index.html`) in place of the meta-refresh index, security
+  headers with a Content Security Policy that allows rustdoc's inline
+  scripts and handlers by hash (so the browser console stays clean),
+  and a `noindex` 404 page served with status 404. `host` defaults to
+  `pages`, so existing callers are unchanged. Tested in
+  `tests/validate.sh` (section 18).
+
+### Fixed
+
+- **`docs.yml` no longer expands inputs inside a shell script.** The
+  Rust build step wrote `redirect-crate` and `cname` into its script
+  through `${{ }}` (zizmor template-injection, 4 high findings); they
+  now reach it through `env`.
+
 ## [0.0.6] - 2026-12-02
 
 ### Fixed

@@ -340,6 +340,9 @@ cosign verify --certificate-identity-regexp='.*' \
 | `rust-version` | string | `nightly` | Rust toolchain (for Rust docs). Exported as `RUSTUP_TOOLCHAIN` and verified, as in `rust-ci.yml` |
 | `cname` | string | `''` | Custom domain for GitHub Pages |
 | `redirect-crate` | string | `''` | Crate name for redirect (Rust) |
+| `cargo-doc-packages` | string | `--workspace` | Packages `cargo doc` documents, e.g. `-p foo` or `--workspace --exclude xtask` (Rust) |
+| `mdbook-version` | string | `''` | Install this mdBook version before `post-build`, e.g. `0.5.4` (Rust) |
+| `post-build` | string | `''` | Shell run after `cargo doc`, from `working-directory`, to add pages to the site, e.g. a user manual (Rust). `$SITE` is the built tree, `$DOCS_URL` its `https://` base URL |
 
 With `host: cloudflare`, pass `secrets: inherit` (the caller needs the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). The default
@@ -348,7 +351,9 @@ workers.dev preview. Rust docs get a 301 from `/` and `/<crate>` to the
 crate's `index.html` and from each directory URL to its `index.html`
 (rustdoc links files by name), security headers with a Content Security
 Policy that allows rustdoc's inline scripts and handlers by hash, and a
-`noindex` 404 page served with status 404. GitHub Pages stays the default.
+`noindex` 404 page served with status 404. rustdoc's redirect stubs (one
+per re-export or macro alias) become 301 rules, so their inline scripts
+stay out of the policy. GitHub Pages stays the default.
 
 ```yaml
   docs:

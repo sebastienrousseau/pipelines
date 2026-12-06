@@ -51,6 +51,16 @@ on:
         description: 'Crate name for index.html redirect (Rust only)'
         default: ''
         type: string
+      mdbook-version:
+        description: 'Install this mdBook version before post-build, e.g. 0.5.4 (Rust only)'
+        default: ''
+        type: string
+      post-build:
+        description: >-
+          Shell run after cargo doc, from working-directory, to add to the site
+          (Rust only): $SITE is the built tree, $DOCS_URL its https:// base URL
+        default: ''
+        type: string
     secrets:
       CLOUDFLARE_API_TOKEN:
         description: 'Workers deploy token (host: cloudflare)'
@@ -138,6 +148,33 @@ jobs:
           if [ "$HOST" = pages ] && [ -n "$CNAME" ]; then
             echo "$CNAME" > target/doc/CNAME
           fi
+
+      - name: Install mdBook
+        if: inputs.mdbook-version != ''
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: mdbook@${{ inputs.mdbook-version }}
+
+      # A caller's extra pages (a user manual, SEO files) built into the
+      # same tree. The script arrives through the environment, never
+      # spliced into this file, so its text cannot change the workflow.
+      - name: Post-build
+        if: inputs.post-build != ''
+        working-directory: ${{ inputs.working-directory }}
+        shell: bash
+        env:
+          POST_BUILD: ${{ inputs.post-build }}
+          HOST: ${{ inputs.host }}
+          DOMAIN: ${{ inputs.domain }}
+          CNAME: ${{ inputs.cname }}
+        run: |
+          set -euo pipefail
+          SITE="$PWD/target/doc"
+          name="$DOMAIN"
+          [ "$HOST" = pages ] && name="$CNAME"
+          DOCS_URL="${name:+https://$name}"
+          export SITE DOCS_URL
+          bash -euo pipefail -c "$POST_BUILD"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -359,6 +396,45 @@ jobs:
               fi
               echo "/*/ /:splat/index.html 301"
             } > "$site/_redirects"
+            # rustdoc writes a stub page for each re-export and macro
+            # alias: a meta refresh and an inline location.replace() that
+            # differs per stub, so a crate with many of them pushed the
+            # CSP past Cloudflare's 2,000-character header line. Serve
+            # each stub as a 301 instead (a browser keeps the #fragment
+            # across it) and drop the page, within the 2,000 static
+            # _redirects rules Workers allow.
+            python3 - "$site" <<'PY'
+          import pathlib, posixpath, re, sys
+          root = pathlib.Path(sys.argv[1])
+          redirects = root / "_redirects"
+          lines = redirects.read_text(encoding="utf-8").splitlines()
+          static = sum(1 for l in lines if l and not l.startswith("#") and "*" not in l and ":" not in l)
+          room = 2000 - static
+          stub = re.compile(
+              r'\A<!DOCTYPE html>\s*<html lang="en">\s*<head>\s*'
+              r'<meta http-equiv="refresh" content="0;URL=([^"<>\s]+)">\s*'
+              r'<title>Redirection</title>\s*</head>\s*<body>\s*<p>Redirecting to <a href="\1">[^<]*</a>\.\.\.</p>\s*'
+              r'<script>location\.replace\("\1" \+ location\.search \+ location\.hash\);</script>\s*'
+              r'</body>\s*</html>\s*\Z')
+          found = []
+          for page in sorted(root.rglob("*.html")):
+              if page.stat().st_size > 2048:
+                  continue
+              m = stub.match(page.read_text(encoding="utf-8", errors="replace"))
+              if not m:
+                  continue
+              rel = "/" + page.relative_to(root).as_posix()
+              target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), m.group(1)))
+              if any(c.isspace() for c in rel + target) or not (root / target.lstrip("/")).is_file():
+                  continue
+              found.append((page, rel, target))
+          kept = found[room:]
+          with redirects.open("a", encoding="utf-8") as out:
+              for page, rel, target in found[:room]:
+                  out.write(f"{rel} {target} 301\n")
+                  page.unlink()
+          print(f"rustdoc redirect stubs: {len(found) - len(kept)} served as 301, {len(kept)} kept as pages")
+          PY
             # rustdoc's inline scripts (a font preload that differs only by
             # page depth) and inline handlers (history.back() on the help
             # and settings pages) are few and fixed: allow each by hash.
@@ -382,6 +458,12 @@ jobs:
             csp="$csp img-src 'self' data: https:; font-src 'self'; connect-src 'self';"
             csp="$csp object-src 'none'; base-uri 'self'; form-action 'self';"
             csp="$csp frame-ancestors 'none'; upgrade-insecure-requests"
+            # Cloudflare refuses a _headers line over 2,000 characters
+            # (API code 100324) only after uploading every asset.
+            if [ $(( ${#csp} + 31 )) -gt 2000 ]; then
+              echo "::error::the Content-Security-Policy line is ${#csp} characters with $(wc -w <<<"$hashes") inline script hashes; Cloudflare allows 2,000 per _headers line"
+              exit 1
+            fi
             cat > "$site/_headers" <<EOF
           /*
             Content-Security-Policy: $csp

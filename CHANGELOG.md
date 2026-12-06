@@ -6,7 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`docs.yml` builds extra pages into Rust docs.** `post-build` runs a
+  shell script after `cargo doc`, with `$SITE` (the built tree) and
+  `$DOCS_URL` (its `https://` base URL), and `mdbook-version` installs
+  mdBook first, so a crate can publish a user manual or SEO files beside
+  its API reference. The script reaches the runner through the
+  environment, never spliced into the workflow. Needed by rlg and
+  noyalib, whose manuals had kept them on their own Pages workflows.
+
 ### Fixed
+
+- **`docs.yml` serves rustdoc's redirect stubs as 301s on Cloudflare.**
+  rustdoc writes a stub page for every re-export and macro alias, each
+  with its own inline `location.replace()`, and every one added a hash
+  to the Content Security Policy. kyberlib's 48 hashes made the
+  `_headers` line longer than Cloudflare's 2,000 characters, and the
+  deploy failed after uploading (API code 100324). Each stub is now a
+  `_redirects` rule (a browser keeps the `#fragment` across a 301) and
+  its page is dropped, within the 2,000 static rules Workers allow; on
+  kyberlib's docs 27 stubs leave 6 hashes and a 627-character line. A
+  policy still over the limit now fails before the upload, with the
+  hash count.
 
 - **`docs.yml` redirects to the right directory for a crate name with a
   hyphen.** rustdoc writes crate `foo-bar` to `foo_bar/`, but

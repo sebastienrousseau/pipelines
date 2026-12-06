@@ -51,6 +51,10 @@ on:
         description: 'Crate name for index.html redirect (Rust only)'
         default: ''
         type: string
+      cargo-doc-packages:
+        description: 'Packages cargo doc documents, e.g. -p foo or --workspace --exclude xtask (Rust only)'
+        default: '--workspace'
+        type: string
       mdbook-version:
         description: 'Install this mdBook version before post-build, e.g. 0.5.4 (Rust only)'
         default: ''
@@ -138,8 +142,10 @@ jobs:
           HOST: ${{ inputs.host }}
           CRATE: ${{ inputs.redirect-crate }}
           CNAME: ${{ inputs.cname }}
+          PACKAGES: ${{ inputs.cargo-doc-packages }}
         run: |
-          RUSTDOCFLAGS="--cfg docsrs" cargo doc --no-deps --all-features --workspace
+          read -ra packages <<<"$PACKAGES"
+          RUSTDOCFLAGS="--cfg docsrs" cargo doc --no-deps --all-features "${packages[@]}"
           # rustdoc writes crate foo-bar to target/doc/foo_bar/.
           crate_dir=${CRATE//-/_}
           if [ "$HOST" = pages ] && [ -n "$CRATE" ]; then

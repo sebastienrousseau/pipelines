@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   its API reference. The script reaches the runner through the
   environment, never spliced into the workflow. Needed by rlg and
   noyalib, whose manuals had kept them on their own Pages workflows.
+- **`docs.yml` takes the packages to document.** `cargo-doc-packages`
+  (default `--workspace`, as before) lets a workspace leave out an
+  internal crate, such as rlg's `xtask` or noyalib's unpublished
+  benchmark crate.
 
 ### Fixed
 

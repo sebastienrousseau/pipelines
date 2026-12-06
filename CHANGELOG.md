@@ -28,6 +28,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   through `${{ }}` (zizmor template-injection, 4 high findings); they
   now reach it through `env`.
 
+### Security
+
+- **The Poetry and pip-audit locks floor `filelock >= 4.3.0`.**
+  `requirements/poetry.txt` and `requirements/pip-audit.txt` pinned
+  filelock 4.2.4, affected by 30 advisories published on 2026-12-04
+  (GHSA-jcf5-mpj4-xfg8 and 29 others, all fixed in 4.3.0). Both `.in`
+  files now require 4.3.0 or later and the locks carry 4.3.0, the newest
+  release at least 14 days old (`--exclude-newer 2026-11-22`). Only
+  filelock moved.
+
 ## [0.0.6] - 2026-12-02
 
 ### Fixed

@@ -130,8 +130,10 @@ jobs:
           CNAME: ${{ inputs.cname }}
         run: |
           RUSTDOCFLAGS="--cfg docsrs" cargo doc --no-deps --all-features --workspace
+          # rustdoc writes crate foo-bar to target/doc/foo_bar/.
+          crate_dir=${CRATE//-/_}
           if [ "$HOST" = pages ] && [ -n "$CRATE" ]; then
-            echo "<html><head><meta http-equiv=\"refresh\" content=\"0; url=/$CRATE/\"></head><body></body></html>" > target/doc/index.html
+            echo "<html><head><meta http-equiv=\"refresh\" content=\"0; url=/$crate_dir/\"></head><body></body></html>" > target/doc/index.html
           fi
           if [ "$HOST" = pages ] && [ -n "$CNAME" ]; then
             echo "$CNAME" > target/doc/CNAME
@@ -337,6 +339,8 @@ jobs:
             exit 1
           fi
           site="$RUNNER_TEMP/site"
+          # rustdoc writes crate foo-bar to foo_bar/.
+          crate_dir=${CRATE//-/_}
           mkdir -p "$site"
           tar -xf "$RUNNER_TEMP/artifact/artifact.tar" -C "$site"
           rm -f "$site/CNAME" "$site/.nojekyll"
@@ -345,8 +349,13 @@ jobs:
               echo "# rustdoc links files by name; a directory URL goes to its index.html."
               if [ -n "$CRATE" ]; then
                 rm -f "$site/index.html"
-                echo "/ /$CRATE/index.html 301"
-                echo "/$CRATE /$CRATE/index.html 301"
+                echo "/ /$crate_dir/index.html 301"
+                echo "/$crate_dir /$crate_dir/index.html 301"
+                # The crate name as typed (foo-bar) leads to foo_bar/ too.
+                if [ "$crate_dir" != "$CRATE" ]; then
+                  echo "/$CRATE /$crate_dir/index.html 301"
+                  echo "/$CRATE/* /$crate_dir/:splat 301"
+                fi
               fi
               echo "/*/ /:splat/index.html 301"
             } > "$site/_redirects"
@@ -386,7 +395,7 @@ jobs:
           EOF
           fi
           if [ ! -f "$site/404.html" ]; then
-            home="/${CRATE:+$CRATE/index.html}"
+            home="/${CRATE:+$crate_dir/index.html}"
             printf '%s\n' '<!DOCTYPE html>' '<html lang="en">' '<head>' \
               '<meta charset="utf-8">' \
               '<meta name="viewport" content="width=device-width, initial-scale=1">' \

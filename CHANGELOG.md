@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- **`docs.yml` redirects to the right directory for a crate name with a
+  hyphen.** rustdoc writes crate `foo-bar` to `foo_bar/`, but
+  `redirect-crate: foo-bar` sent `/` (GitHub Pages meta refresh and the
+  Cloudflare 301) and the 404 page's home link to `/foo-bar/`, which does
+  not exist; `/foo_bar` without a slash had no redirect either. Both
+  now go to `/foo_bar/index.html`, and `/foo-bar` and `/foo-bar/*`
+  301 there too. Seen on the frontmatter-gen preview; affects
+  frontmatter-gen, html-generator, http-handle, mdx-gen, sitemap-gen
+  and any other hyphenated crate.
+
 ## [0.0.7] - Unreleased
 
 ### Added

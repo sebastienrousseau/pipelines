@@ -33,6 +33,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   kyberlib's docs 27 stubs leave 6 hashes and a 627-character line. A
   policy still over the limit now fails before the upload, with the
   hash count.
+- **`docs.yml` writes rustdoc's stub 301s before the dynamic rules.**
+  Cloudflare counts every `_redirects` rule after the first splat or
+  placeholder as dynamic, and allows 100. The stubs went after
+  `/*/ /:splat/index.html`, so noyalib's 125 stubs failed its deploy
+  (API code 100324 on line 104); kyberlib's 48 had fit. They now go in
+  before the first dynamic rule: on noyalib's docs, 127 static rules
+  and 1 dynamic.
 
 - **`docs.yml` redirects to the right directory for a crate name with a
   hyphen.** rustdoc writes crate `foo-bar` to `foo_bar/`, but

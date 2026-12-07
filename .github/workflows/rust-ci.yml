@@ -235,7 +235,7 @@ jobs:
       # rustsec/audit-check compiles cargo-audit from source on every run,
       # which costs ~190s and made this the critical path for the whole
       # workflow. install-action fetches a prebuilt binary instead.
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-audit
 
@@ -305,7 +305,7 @@ jobs:
         with:
           save-if: false
 
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           # Pinned: "latest" resolved to 0.35.2 through this action
           # version, whose profile parser cannot read LLVM 23 profiles.

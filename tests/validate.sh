@@ -193,6 +193,7 @@ docs_run_scripts_expand_inputs() {
 check "docs.yml run scripts expand no inputs" "! docs_run_scripts_expand_inputs"
 check "docs.yml post-build reaches the shell through env" "grep -qF 'POST_BUILD: \${{ inputs.post-build }}' '$DOCS' && grep -qF 'bash -euo pipefail -c \"\$POST_BUILD\"' '$DOCS'"
 check "docs.yml turns rustdoc redirect stubs into 301s" "grep -qF 'rustdoc redirect stubs:' '$DOCS'"
+check "docs.yml puts the stub 301s before the dynamic rules" "grep -qF 'lines[:first] + rules + lines[first:]' '$DOCS'"
 check "docs.yml refuses a CSP line over 2,000 characters" "grep -qF 'Cloudflare allows 2,000 per _headers line' '$DOCS'"
 
 echo ""

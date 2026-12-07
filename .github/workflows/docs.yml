@@ -408,13 +408,17 @@ jobs:
             # CSP past Cloudflare's 2,000-character header line. Serve
             # each stub as a 301 instead (a browser keeps the #fragment
             # across it) and drop the page, within the 2,000 static
-            # _redirects rules Workers allow.
+            # _redirects rules Workers allow. Cloudflare counts every rule
+            # after the first splat or placeholder as dynamic (at most
+            # 100), so the stubs go in before it.
             python3 - "$site" <<'PY'
           import pathlib, posixpath, re, sys
           root = pathlib.Path(sys.argv[1])
           redirects = root / "_redirects"
           lines = redirects.read_text(encoding="utf-8").splitlines()
-          static = sum(1 for l in lines if l and not l.startswith("#") and "*" not in l and ":" not in l)
+          dynamic = lambda l: bool(l) and not l.startswith("#") and ("*" in l.split()[0] or ":" in l.split()[0])
+          first = next((i for i, l in enumerate(lines) if dynamic(l)), len(lines))
+          static = sum(1 for l in lines[:first] if l and not l.startswith("#"))
           room = 2000 - static
           stub = re.compile(
               r'\A<!DOCTYPE html>\s*<html lang="en">\s*<head>\s*'
@@ -431,14 +435,14 @@ jobs:
                   continue
               rel = "/" + page.relative_to(root).as_posix()
               target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), m.group(1)))
-              if any(c.isspace() for c in rel + target) or not (root / target.lstrip("/")).is_file():
+              if any(c.isspace() or c in "*:" for c in rel + target) or not (root / target.lstrip("/")).is_file():
                   continue
               found.append((page, rel, target))
           kept = found[room:]
-          with redirects.open("a", encoding="utf-8") as out:
-              for page, rel, target in found[:room]:
-                  out.write(f"{rel} {target} 301\n")
-                  page.unlink()
+          rules = [f"{rel} {target} 301" for _, rel, target in found[:room]]
+          redirects.write_text("\n".join(lines[:first] + rules + lines[first:]) + "\n", encoding="utf-8")
+          for page, _, _ in found[:room]:
+              page.unlink()
           print(f"rustdoc redirect stubs: {len(found) - len(kept)} served as 301, {len(kept)} kept as pages")
           PY
             # rustdoc's inline scripts (a font preload that differs only by

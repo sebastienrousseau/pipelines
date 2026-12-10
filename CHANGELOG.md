@@ -50,6 +50,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   301 there too. Seen on the frontmatter-gen preview; affects
   frontmatter-gen, html-generator, http-handle, mdx-gen, sitemap-gen
   and any other hyphenated crate.
+- **Tool locks move to ruff 0.17.6, poetry 2.5.2, poetry-plugin-export
+  1.10.2, filelock 4.3.1 and mkdocs-material 9.8.2, and the
+  `ruff-version` default follows to `0.17.6`.** Dependabot's PR #41
+  bumped the lock but could not move the default, so the "default
+  matches requirements/ruff.txt" check failed; its recompile also
+  dropped `--universal` markers (`colorama ; sys_platform == 'win32'`
+  left `pip-audit.txt`). The locks are rebuilt with each header's
+  `uv pip compile --universal` command, `--exclude-newer 2026-11-26`.
 
 ## [0.0.7] - Unreleased
 

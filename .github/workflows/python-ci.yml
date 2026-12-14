@@ -25,7 +25,7 @@ on:
           an empty string installs the latest release. pip and poetry install
           ruff from the hash-pinned requirements/ruff.txt, so they accept only
           the version locked there (the default).
-        default: '0.17.4'
+        default: '0.17.6'
         type: string
       mypy-version:
         description: >-

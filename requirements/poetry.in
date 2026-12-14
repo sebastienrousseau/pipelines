@@ -2,4 +2,4 @@ poetry
 poetry-plugin-export
 # filelock < 4.3.0: GHSA-jcf5-mpj4-xfg8 and 29 other advisories published
 # 2026-12-04, all fixed in 4.3.0.
-filelock>=4.3.0
+filelock>=4.3.1

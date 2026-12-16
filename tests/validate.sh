@@ -67,9 +67,10 @@ echo "=== 8. Required Files ==="
 check "SECURITY.md exists" "test -f SECURITY.md"
 check "CHANGELOG.md exists" "test -f CHANGELOG.md"
 check "CONTRIBUTING.md exists" "test -f CONTRIBUTING.md"
+check "CODE_OF_CONDUCT.md exists" "test -f CODE_OF_CONDUCT.md"
 check "README.md exists" "test -f README.md"
 check "LICENSE-MIT exists" "test -f LICENSE-MIT"
-check "LICENSE-APACHE exists" "test -f LICENSE-APACHE"
+check "LICENSE-APACHE holds the full licence text" "grep -q 'END OF TERMS AND CONDITIONS' LICENSE-APACHE"
 
 echo ""
 echo "=== 9. Workflow Coverage ==="
@@ -195,6 +196,49 @@ check "docs.yml post-build reaches the shell through env" "grep -qF 'POST_BUILD:
 check "docs.yml turns rustdoc redirect stubs into 301s" "grep -qF 'rustdoc redirect stubs:' '$DOCS'"
 check "docs.yml puts the stub 301s before the dynamic rules" "grep -qF 'lines[:first] + rules + lines[first:]' '$DOCS'"
 check "docs.yml refuses a CSP line over 2,000 characters" "grep -qF 'Cloudflare allows 2,000 per _headers line' '$DOCS'"
+
+echo ""
+echo "=== 19. Callers Pin by Full SHA ==="
+# Decision D4: the README, docs/ and examples/ show every reusable
+# workflow pinned by a 40-hex commit with a version comment, never @main.
+PINS="tests/fixtures/pins"
+check "README, docs and examples pin pipelines by full SHA" "bash scripts/check-pins.sh"
+check "check-pins.sh accepts a SHA with a version comment" "bash scripts/check-pins.sh $PINS/pinned.yml"
+for f in branch tag short-sha no-comment; do
+  check "check-pins.sh rejects the $f form" "! bash scripts/check-pins.sh $PINS/$f.yml"
+done
+
+echo ""
+echo "=== 20. Caller Guide ==="
+# docs/CALLERS.md's reference tables are generated from the workflows'
+# inputs, secrets, outputs and job permissions, never written by hand.
+check "docs/CALLERS.md reference matches the workflows" "python3 scripts/workflow-docs.py --check docs/CALLERS.md"
+
+echo ""
+echo "=== 21. Signed Release Assets ==="
+# This repository's own releases carry SHA256SUMS, its Sigstore bundle
+# and the build provenance, which OpenSSF Scorecard's Signed-Releases
+# check looks for (*.sigstore.json, *.intoto.jsonl).
+ASSETS="$WORKFLOWS/release-assets.yml"
+check "release-assets.yml runs on release tags" "grep -qF \"tags: ['v*']\" '$ASSETS'"
+check "release-assets.yml attests build provenance" "grep -qF 'actions/attest-build-provenance@' '$ASSETS' && grep -qF '.intoto.jsonl' '$ASSETS'"
+check "release-assets.yml signs SHA256SUMS with Sigstore" "grep -qF 'cosign sign-blob --yes --bundle release/SHA256SUMS.sigstore.json release/SHA256SUMS' '$ASSETS'"
+check "release-assets.yml titles a new release <project> <version>" "grep -qF -- '--title \"pipelines \${TAG#v}\"' '$ASSETS'"
+
+echo ""
+echo "=== 22. Static Docs Build Command ==="
+# type: static can build the site in CI before the upload. The command is
+# the caller's text: it reaches the shell through env, runs with the
+# job's read-only token and no secrets, and is off unless set.
+static_job() { awk '/^  build-static:/{f=1} f&&/^  [a-z-]+:$/&&!/build-static/{exit} f' "$DOCS"; }
+check "docs.yml build-command input defaults to empty" \
+  "awk '/^      build-command:/{f=1} f&&/default:/{print; exit}' '$DOCS' | grep -q \"''\""
+check "docs.yml static build runs only when build-command is set" "static_job | grep -qF \"if: inputs.build-command != ''\""
+check "docs.yml build-command reaches the shell through env" \
+  "static_job | grep -qF 'BUILD_COMMAND: \${{ inputs.build-command }}' && static_job | grep -qF 'bash -euo pipefail -c \"\$BUILD_COMMAND\"'"
+check "docs.yml static build runs from working-directory" "static_job | grep -qF 'working-directory: \${{ inputs.working-directory }}'"
+check "docs.yml static build job reads only" "static_job | grep -A1 '^    permissions:' | grep -q 'contents: read' && ! static_job | grep -q 'write'"
+check "docs.yml static build passes no secrets" "! static_job | grep -q 'secrets\.[A-Z]'"
 
 echo ""
 echo "==============================="

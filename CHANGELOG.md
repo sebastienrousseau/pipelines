@@ -8,6 +8,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **`docs.yml` builds a static site in CI.** A new `build-command`
+  input runs from `working-directory` before the `type: static` upload,
+  so a site generated in the caller's repository (a Makefile target, a
+  script) is deployed without committing the output; `output-directory`
+  names what it writes. The command reaches the shell through an
+  environment variable, never spliced into `run:`, and runs with the
+  job's read-only token and no secrets. It defaults to empty, so
+  existing callers are unchanged; the static job's timeout rises from 2
+  to 10 minutes to leave room for a build. Tested in `tests/validate.sh`
+  (section 22); `examples/static-docs-caller.yml` shows a caller.
+- **Signed release assets for this repository.**
+  `.github/workflows/release-assets.yml` runs on a `v*` tag: it archives
+  the tagged tree, attests its build provenance, writes `SHA256SUMS`,
+  signs it with Sigstore (keyless) and attaches the four files to the
+  tag's release, opening a draft with the Checksums section if there is
+  none yet. OpenSSF Scorecard's Signed-Releases check found no release
+  assets (score -1); it looks for exactly these `.sigstore.json` and
+  `.intoto.jsonl` files. It uses only actions the repository already
+  pins (attest-build-provenance, cosign-installer, upload and download
+  artifact). Tested in `tests/validate.sh` (section 21).
+- **A caller guide, `docs/CALLERS.md`.** How to pin, which permissions
+  to grant, how secrets pass, and a table of every input, secret and
+  output of each reusable workflow. The tables are generated from the
+  workflow files by `scripts/workflow-docs.py`, and `tests/validate.sh`
+  (section 20) fails when they are stale, so they cannot drift the way
+  the README's hand-written tables had (`ruff-version` still said
+  `0.17.4`; `pnpm-version`, `allow-ghsas`, `output-directory` and four
+  `docker.yml` inputs were missing).
 - **`docs.yml` builds extra pages into Rust docs.** `post-build` runs a
   shell script after `cargo doc`, with `$SITE` (the built tree) and
   `$DOCS_URL` (its `https://` base URL), and `mdbook-version` installs
@@ -19,9 +47,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (default `--workspace`, as before) lets a workspace leave out an
   internal crate, such as rlg's `xtask` or noyalib's unpublished
   benchmark crate.
+- **`make check` runs every check CI runs.** A `Makefile` gives the
+  repository one gate (`tests/validate.sh`: yamllint, actionlint and
+  the structural tests), and `make docs` regenerates the caller guide's
+  tables.
+
+### Changed
+
+- **The README follows the portfolio template.** Install, Requirements,
+  Quick Start, the ecosystem table, Configuration, Examples, When not to
+  use, Development, Security, Documentation and Stability guarantees, in
+  the template's order, with the logo from cloudcdn.pro. The input
+  tables moved to `docs/CALLERS.md`, where they are generated. Claims
+  the repository could not back (runner pricing, compile-time savings,
+  assertion counts) are gone. `docs/POLICIES.md` states the versioning,
+  the caller contract and the toolchain floor, and `CODE_OF_CONDUCT.md`
+  is new, worded as in sebastienrousseau/standards.
+- **Callers pin pipelines by full commit SHA, never `@main`.** The
+  README, `examples/` and the usage comments in `docker.yml`,
+  `labeler.yml`, `node-ci.yml` and `stale.yml` now show
+  `uses: sebastienrousseau/pipelines/.github/workflows/<file>.yml@<sha> # v0.0.6`,
+  the commit of the latest release, which Dependabot moves with its
+  comment. `scripts/check-pins.sh`, run by `tests/validate.sh`
+  (section 19), fails on a branch, a tag, a short SHA or a SHA without
+  its version comment; on the previous README and examples it listed 27
+  references at `@main`.
 
 ### Fixed
 
+- **`LICENSE-APACHE` holds the Apache License 2.0 itself.** It held only
+  the short notice that applies the licence, not its terms. It now
+  carries the terms verbatim from apache.org, followed by that notice.
+  The licensing, Apache-2.0 or MIT, is unchanged, and so is the root
+  `LICENSE` pointer that bestpractices.dev's `license_location` check
+  reads.
 - **`docs.yml` serves rustdoc's redirect stubs as 301s on Cloudflare.**
   rustdoc writes a stub page for every re-export and macro alias, each
   with its own inline `location.replace()`, and every one added a hash

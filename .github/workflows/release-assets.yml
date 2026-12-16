@@ -1,0 +1,115 @@
+# Signed assets for this repository's own releases. (release.yml is the
+# reusable workflow callers use; this one runs only here.)
+#
+# When the maintainer pushes a signed tag v<version>, this archives the
+# tagged tree, attests its build provenance, sums the assets into
+# SHA256SUMS and signs that with Sigstore (keyless), then attaches them
+# to the tag's GitHub release. If the release does not exist yet, it is
+# created as a draft holding the Checksums section, for the maintainer
+# to complete and publish. Run it by hand to attach assets to an
+# existing release.
+
+name: Release Assets
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, for example v0.0.7'
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Build and sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check the tag name
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $TAG"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 1
+          persist-credentials: false
+          show-progress: false
+
+      - name: Archive the tagged tree
+        run: |
+          version="${TAG#v}"
+          mkdir release
+          git archive --format=tar.gz --prefix="pipelines-$version/" \
+            -o "release/pipelines-$version.tar.gz" HEAD
+
+      - name: Attest build provenance (SLSA)
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+
+      - name: Attach the provenance bundle and sum every asset
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" "release/pipelines-${TAG#v}.intoto.jsonl"
+          (cd release && sha256sum -- * > ../SHA256SUMS) && mv SHA256SUMS release/
+          cat release/SHA256SUMS
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign SHA256SUMS (Sigstore, keyless)
+        run: cosign sign-blob --yes --bundle release/SHA256SUMS.sigstore.json release/SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  attach:
+    name: Attach to the release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Attach the assets, or open a draft release with them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --repo "$REPO" --clobber
+            exit 0
+          fi
+          {
+            echo '## Checksums'
+            echo
+            echo 'SHA-256 of every asset attached to this release:'
+            echo
+            echo '```text'
+            cat release/SHA256SUMS
+            echo '```'
+          } > notes.md
+          gh release create "$TAG" release/* --repo "$REPO" --verify-tag --draft \
+            --title "pipelines ${TAG#v}" --notes-file notes.md

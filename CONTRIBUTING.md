@@ -61,7 +61,10 @@ Before submitting a PR, validate locally:
 brew install actionlint
 pip install yamllint
 
-# Validate
+# Validate: every check CI runs, in one command
+make check
+
+# Or one at a time
 actionlint
 yamllint -d '{extends: default, rules: {line-length: {max: 200}, truthy: disable, comments-indentation: disable, document-start: disable}}' .github/workflows/ templates/
 

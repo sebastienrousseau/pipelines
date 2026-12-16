@@ -1,489 +1,324 @@
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
 <p align="center">
-  <img src="https://kura.pro/common/images/logos/pipelines.svg" alt="Pipelines logo" width="128" />
+  <img src="https://cloudcdn.pro/pipelines/v1/logos/pipelines.svg" alt="Pipelines logo" width="128" />
 </p>
 
 <h1 align="center">Pipelines</h1>
 
 <p align="center">
-  <strong>Reusable CI/CD templates for the Sebastien Rousseau ecosystem — built for security, speed, and minimal billing.</strong>
+  Reusable GitHub Actions workflows for Rust, Python, Node.js and Go repositories: CI, security audits, signed releases, container images and documentation, with every action pinned by commit SHA and every token scoped to the job.
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebastienrousseau/pipelines/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/pipelines/validate.yml?style=for-the-badge&logo=github" alt="Build" /></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/pipelines"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/pipelines?style=for-the-badge&label=scorecard" alt="OpenSSF Scorecard" /></a>
-  <a href="https://www.bestpractices.dev/projects/17356"><img src="https://img.shields.io/cii/level/17356?style=for-the-badge&label=best%20practices" alt="OpenSSF Best Practices" /></a>
-  <a href="https://github.com/sebastienrousseau/pipelines/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/pipelines?style=for-the-badge&color=fc8d62" alt="Release" /></a>
-  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=for-the-badge" alt="License" /></a>
+  <a href="https://github.com/sebastienrousseau/pipelines/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/pipelines/validate.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/pipelines/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/pipelines?style=for-the-badge&color=fc8d62&logo=githubactions" alt="Registry" height="28" /></a>
+  <a href="docs/CALLERS.md"><img src="https://img.shields.io/badge/docs-caller%20guide-blue?style=for-the-badge&labelColor=555555&logo=markdown" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/pipelines"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/pipelines?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/pipelines/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Python-3.11%2B-93450a.svg?style=for-the-badge&logo=githubactions" alt="Python 3.11 or later in python-ci.yml" height="28" /></a>
 </p>
+
+---
+
+## Contents
+
+**Getting started**
+
+- [Install](#install): one `uses:` line, pinned by commit SHA
+- [Requirements](#requirements): toolchain floor, platforms
+- [Quick Start](#quick-start): a complete CI workflow for a Rust crate
+
+**The Pipelines ecosystem**
+
+- [The Pipelines ecosystem](#the-pipelines-ecosystem): the reusable workflows, templates, examples and tool locks
+
+**Library reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance): the current surface by theme
+- [Ecosystem comparison](#ecosystem-comparison): why there is none
+- [Benchmarks](#benchmarks): why there are none
+- [Features](#features): what each workflow does
+- [Configuration](#configuration): inputs, secrets and permissions
+- [Examples](#examples): complete caller workflows
+
+**Operational**
+
+- [When not to use Pipelines](#when-not-to-use-pipelines): limitations
+- [Development](#development): make targets, CI
+- [Security](#security): guarantees and compliance
+- [Documentation](#documentation): all reference docs
+- [Stability guarantees](#stability-guarantees): SemVer axis, output stability, minimum toolchain discipline
+- [License](#license)
 
 ---
 
 ## Install
 
-Add a caller workflow to your repository:
+### As a GitHub Actions library
+
+Call a workflow from a job in your repository, pinned by the full commit
+SHA of a release with its version as a comment:
 
 ```yaml
-# .github/workflows/ci.yml
-name: CI
-on: [push, pull_request]
-
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
-    with:
-      run-coverage: true
-    secrets:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
 ```
 
-Copy the templates for dependency management:
+A branch or tag can move under you; a commit cannot. Dependabot's
+`github-actions` ecosystem moves the SHA and the comment together when a
+release ships. Find a release's commit with
+`gh api repos/sebastienrousseau/pipelines/commits/v0.0.6 --jq .sha`.
+
+Copy the templates for dependency updates and pull request labels:
 
 ```bash
 cp templates/dependabot.yml .github/dependabot.yml
 cp templates/labeler.yml    .github/labeler.yml
 ```
 
-Works with Rust, Python, Node.js, and Go. See [`examples/`](examples/) for complete caller workflows.
+---
+
+## Requirements
+
+| Requirement | Version | Why |
+| :--- | :--- | :--- |
+| GitHub Actions | GitHub-hosted runners, `ubuntu-latest` by default | The CI workflows and `security.yml` take a `runner` input, for example `ubuntu-24.04-arm` |
+| Python | 3.11 or later, in `python-ci.yml` | The hash-pinned tool locks in `requirements/` resolve for 3.11 and later |
+| Token permissions | as listed per workflow in [docs/CALLERS.md](docs/CALLERS.md) | A called workflow can use only what the calling job grants |
+
+The policy behind each floor is in [docs/POLICIES.md](docs/POLICIES.md).
 
 ---
 
-## Overview
+## Quick Start
 
-Pipelines provides standardised GitHub Actions workflows that you call from your repositories. One workflow definition, shared across all projects. All actions are pinned by commit SHA, all jobs run with least-privilege permissions, and all releases include SLSA Build Level 3 provenance attestations.
+```yaml
+# .github/workflows/ci.yml
+name: CI
 
-- **SHA-pinned actions** prevent supply chain attacks (post-CVE-2025-30066)
-- **SLSA Build Level 3** attestations on every release artifact
-- **Sigstore container signing** with cosign keyless OIDC
-- **OIDC Trusted Publishing** for PyPI, npm, and crates.io
-- **SBOM generation** (SPDX) for EU CRA compliance
+on:
+  push:
+    branches: [main]
+  pull_request:
 
----
+permissions: {}
 
-## Architecture
+jobs:
+  ci:
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    permissions:
+      contents: read
+    with:
+      run-coverage: true
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-```mermaid
-graph TD
-    A[Your Repository] -->|workflow_call| B{Pipelines}
-    B --> C[rust-ci / python-ci / node-ci / go-ci]
-    B --> D[security: CodeQL + audits]
-    B --> E[release: build + attest + publish]
-    B --> F[docker: build + sign + scan]
-    B --> G[docs: rustdoc / mkdocs / sphinx]
-    E --> H[SLSA L3 Provenance]
-    E --> I[SBOM: SPDX]
-    F --> J[Cosign Signature]
-    F --> K[Trivy Scan]
+  security:
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      language: rust
 ```
+
+This runs `cargo fmt`, clippy, the tests, `cargo audit` and coverage on
+every push to `main` and every pull request, then the Rust audits,
+CodeQL and, on pull requests, dependency review. The `CODECOV_TOKEN`
+secret is optional; without it the coverage report is not uploaded.
+
+---
+
+## The Pipelines ecosystem
+
+Every workflow is called with `workflow_call`; the templates and examples
+are copied into the calling repository.
+
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| `rust-ci.yml` | fmt, clippy, tests, cargo-audit, coverage (cargo-tarpaulin), optional macOS and Windows | Rust crates and workspaces |
+| `python-ci.yml` | ruff, mypy, pytest across a version matrix, coverage threshold; uv, pip or poetry | Python packages |
+| `node-ci.yml` | lint, type check, tests, build; npm, pnpm or yarn | Node.js and TypeScript packages |
+| `go-ci.yml` | go vet, staticcheck, tests, coverage, optional macOS and Windows | Go modules |
+| `security.yml` | cargo-audit and cargo-deny, pip-audit and bandit, npm audit, govulncheck, CodeQL, dependency review | Any of the four languages, detected or named |
+| `release.yml` | Build, SBOM (SPDX), build provenance, publish to crates.io, PyPI or npm, Go cross-compilation | Tag-triggered releases |
+| `docker.yml` | Multi-platform build and push, cosign keyless signing, SBOM, Trivy scan | Container images on GHCR or Docker Hub |
+| `docs.yml` | rustdoc, MkDocs, Sphinx or static docs, deployed to GitHub Pages or Cloudflare Workers | Project documentation sites |
+| `labeler.yml` | Labels pull requests by changed paths | Triage |
+| `stale.yml` | Marks and closes stale issues and pull requests | Backlog hygiene |
+| [`templates/`](templates/) | `dependabot.yml` and `labeler.yml` to copy | Dependency updates and labels in the caller |
+| [`examples/`](examples/) | Complete caller workflows | Starting a new repository |
+| [`requirements/`](requirements/) | Hash-pinned locks for the Python tools the workflows install | `pip --require-hashes` in every job |
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability | Status |
+| :--- | :--- | :--- |
+| CI | Rust, Python, Node.js and Go pipelines with coverage | Stable |
+| CI | `runner` input for ARM64 and other labels | Stable |
+| Security | Language audits, CodeQL, dependency review | Stable |
+| Releases | crates.io, PyPI and npm publishing with build provenance and SBOM | Stable |
+| Containers | Multi-platform images, cosign signatures, Trivy | Stable |
+| Docs | GitHub Pages deploy | Stable |
+| Docs | Cloudflare Workers deploy, 301 redirects, CSP headers | Unreleased (after v0.0.6) |
+| Supply chain | Actions pinned by SHA, Python tools by hash | Stable |
+
+---
+
+## Ecosystem comparison
+
+This section does not apply: Pipelines is one portfolio's shared CI
+configuration, not a product offered against alternatives, and no
+comparison is claimed.
+
+---
+
+## Benchmarks
+
+This section does not apply: the workflows' run time depends on the
+calling repository, and no performance claim is made.
 
 ---
 
 ## Features
 
-| | |
-| :--- | :--- |
-| **Languages** | Rust, Python, Node.js/TypeScript, Go — each with a consolidated single-job CI pipeline |
-| **Security** | SHA-pinned actions, `permissions: {}` default, CodeQL, cargo-audit, pip-audit, npm audit, govulncheck |
-| **Supply chain** | SLSA L3 attestations, Sigstore cosign signing, OIDC Trusted Publishing, SBOM on all releases |
-| **Releases** | Automated publishing to crates.io, PyPI, npm with provenance. Go binary cross-compilation |
-| **Docker** | Multi-platform builds, GHCR/Docker Hub, cosign signing, Trivy scanning, SBOM generation |
-| **Documentation** | Rustdoc, MkDocs, Sphinx, static — with GitHub Pages deployment |
-| **Efficiency** | Shallow clones, aggressive caching, job consolidation, ARM64 runner support (39% cheaper) |
-| **Compliance** | OpenSSF Scorecard, SPDX SBOMs, EU CRA ready, WCAG-compatible docs |
+- **Least privilege.** Every workflow sets `permissions: {}` at the top
+  and grants each job only what it needs; [docs/CALLERS.md](docs/CALLERS.md)
+  lists what a caller must grant.
+- **Pinned supply chain.** Every action is pinned by commit SHA, and
+  every `pip install` uses `--require-hashes` with the locks in
+  `requirements/`, fetched at the workflow's own commit, so the locks
+  apply to callers too.
+- **Signed and attested output.** `release.yml` attaches build
+  provenance (`actions/attest-build-provenance`) and an SPDX SBOM, and
+  publishes by trusted publishing (OIDC) to PyPI and crates.io and with
+  `--provenance` to npm; `docker.yml` signs images with cosign, keyless.
+- **Bounded runs.** Every job has `timeout-minutes`, and checkouts are
+  shallow with `persist-credentials: false`.
+- **Inputs reach scripts through the environment.** Workflow inputs are
+  passed to `run:` steps as environment variables, never spliced into
+  the script; `tests/validate.sh` checks this for `docs.yml` and the
+  coverage step of `rust-ci.yml`.
 
 ---
 
-## Available Workflows
+## Configuration
 
-| Workflow | Purpose | Languages |
+Each workflow is configured by its inputs, with defaults chosen so a
+bare call works. [docs/CALLERS.md](docs/CALLERS.md) lists every input,
+secret, output and required permission, generated from the workflow
+files. The inputs shared by the CI workflows:
+
+| Input | Default | Effect |
 | :--- | :--- | :--- |
-| `rust-ci.yml` | fmt, clippy, test, audit, coverage | Rust |
-| `python-ci.yml` | ruff, mypy, pytest, coverage | Python |
-| `node-ci.yml` | lint, typecheck, test, build | Node.js/TypeScript |
-| `go-ci.yml` | vet, staticcheck, test, coverage | Go |
-| `release.yml` | Build, attest, SBOM, publish | Rust, Python, Node, Go |
-| `security.yml` | Language-specific audits + CodeQL | All |
-| `docker.yml` | Build, push, sign, scan, attest | All |
-| `docs.yml` | Build and deploy to GitHub Pages or Cloudflare Workers | All |
-| `labeler.yml` | Auto-label PRs by file path + size | All |
-| `stale.yml` | Mark and close stale issues/PRs | All |
+| `runner` | `ubuntu-latest` | Runner label, for example `ubuntu-24.04-arm` |
+| `timeout-minutes` | `15` (`20` in `rust-ci.yml`) | Timeout of the main job |
+| `run-coverage` | `false` | Coverage report (`test-coverage` in `node-ci.yml`) |
+
+Secrets are all optional: `CODECOV_TOKEN` for coverage upload, registry
+tokens in `release.yml` only where trusted publishing is not set up,
+Docker Hub credentials only for `docker.io`, and the Cloudflare ones only
+for `docs.yml` with `host: cloudflare`.
 
 ---
 
-## First 5 Minutes
+## Examples
 
-### Rust
-
-```yaml
-jobs:
-  ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
-    with:
-      run-coverage: true
-    secrets:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-```
-
-### Python (with OIDC Trusted Publishing)
-
-```yaml
-jobs:
-  ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@main
-    with:
-      package-manager: uv
-      run-coverage: true
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@main
-    with:
-      language: python
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-```
-
-### Node.js (with npm provenance)
-
-```yaml
-jobs:
-  ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/node-ci.yml@main
-    with:
-      node-version: '22'
-      package-manager: pnpm
-```
-
-### Go
-
-```yaml
-jobs:
-  ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/go-ci.yml@main
-    with:
-      go-version: '1.23'
-      run-coverage: true
-```
-
-### Docker (with Sigstore signing)
-
-```yaml
-jobs:
-  docker:
-    uses: sebastienrousseau/pipelines/.github/workflows/docker.yml@main
-    with:
-      image-name: my-app
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-      attestations: write
-      security-events: write
-```
-
----
-
-## Supply Chain Security
-
-| Control | Implementation |
+| File | Calls |
 | :--- | :--- |
-| **Action pinning** | All 39 actions pinned by commit SHA (not mutable tags) |
-| **Tool pinning** | Python tools install with `pip --require-hashes` from the locks in `requirements/`, fetched at the workflow's own commit |
-| **Dependency updates** | Dependabot for actions and the `requirements/` locks, 14-day cooldown |
-| **SLSA Build L3** | `actions/attest-build-provenance` on all release artifacts |
-| **Container signing** | Sigstore/cosign keyless signing via OIDC |
-| **Trusted Publishing** | OIDC for PyPI, npm `--provenance`, crates.io |
-| **SBOM** | SPDX generated for all releases |
-| **Permissions** | `permissions: {}` at workflow level, granular at job level |
-| **Scorecard** | Weekly OpenSSF Scorecard self-assessment |
-
-### Verifying Artifacts
-
-```bash
-# Verify a release attestation
-gh attestation verify my-artifact.tar.gz --repo sebastienrousseau/my-repo
-
-# Verify a signed container image
-cosign verify --certificate-identity-regexp='.*' \
-  --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
-  ghcr.io/sebastienrousseau/my-app:latest
-```
+| [`examples/rust-caller.yml`](examples/rust-caller.yml) | `rust-ci.yml`, `security.yml`, `docs.yml` |
+| [`examples/python-caller.yml`](examples/python-caller.yml) | `python-ci.yml`, `security.yml`, `release.yml` |
+| [`examples/node-caller.yml`](examples/node-caller.yml) | `node-ci.yml`, `security.yml`, `release.yml` |
+| [`examples/static-docs-caller.yml`](examples/static-docs-caller.yml) | `docs.yml` (`type: static`, `build-command`, `host: cloudflare`) |
+| [`examples/go-caller.yml`](examples/go-caller.yml) | `go-ci.yml`, `security.yml` |
+| [`examples/docker-caller.yml`](examples/docker-caller.yml) | `docker.yml` |
+| [`examples/full-stack.yml`](examples/full-stack.yml) | CI, security, docs, release, labeler and stale together |
 
 ---
 
-## Workflow Inputs
+## When not to use Pipelines
 
-<details>
-<summary><b>rust-ci.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `rust-version` | string | `stable` | Rust toolchain version. Exported as `RUSTUP_TOOLCHAIN`, so it beats a caller's `rust-toolchain.toml`; the job fails if `rustc` in use is not this version |
-| `cargo-features` | string | `''` | Features to enable (empty = all) |
-| `run-clippy` | boolean | `true` | Run clippy linting |
-| `run-fmt` | boolean | `true` | Check formatting |
-| `run-audit` | boolean | `true` | Run security audit |
-| `run-coverage` | boolean | `false` | Generate coverage report |
-| `run-cross-platform` | boolean | `false` | Test on macOS and Windows |
-| `coverage-exclude` | string | `''` | Files to exclude from coverage |
-| `coverage-exclude-packages` | string | `''` | Comma-separated packages to exclude from coverage |
-| `coverage-engine` | string | `ptrace` | cargo-tarpaulin engine: `ptrace` or `llvm`. `llvm` uses rustc's source-based coverage, whose line counts do not move when only codegen changes (a dependency bump); `ptrace` can start or stop counting lines such as `impl` headers |
-| `runner` | string | `ubuntu-latest` | Runner label |
-| `timeout-minutes` | number | `20` | Timeout for the main job |
-
-</details>
-
-<details>
-<summary><b>python-ci.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `python-version` | string | `3.12` | Primary Python version |
-| `python-versions` | string | `["3.11", "3.12"]` | JSON array for matrix testing |
-| `run-mypy` | boolean | `true` | Run type checking |
-| `run-ruff` | boolean | `true` | Run ruff linting |
-| `ruff-version` | string | `0.17.4` | ruff version. pip and poetry accept only the hash-pinned version in `requirements/ruff.txt`; uv accepts any, and `''` for the latest |
-| `mypy-version` | string | `2.4.1` | mypy version for `pip`, which accepts only the hash-pinned version in `requirements/mypy.txt` |
-| `requirements-file` | string | `requirements-dev.txt` | Hash-pinned requirements that `pip` installs before the project (`--no-deps -e .`) |
-| `run-coverage` | boolean | `false` | Generate coverage report |
-| `coverage-threshold` | number | `80` | Minimum coverage % |
-| `package-manager` | string | `uv` | poetry, pip, or uv |
-| `runner` | string | `ubuntu-latest` | Runner label |
-| `timeout-minutes` | number | `15` | Timeout for jobs |
-
-</details>
-
-<details>
-<summary><b>node-ci.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `node-version` | string | `22` | Node.js version |
-| `package-manager` | string | `pnpm` | npm, pnpm, or yarn |
-| `working-directory` | string | `.` | Working directory |
-| `run-lint` | boolean | `true` | Run linting |
-| `run-typecheck` | boolean | `true` | Run type checking |
-| `run-tests` | boolean | `true` | Run tests |
-| `run-build` | boolean | `true` | Run build |
-| `test-coverage` | boolean | `false` | Generate test coverage |
-| `runner` | string | `ubuntu-latest` | Runner label |
-| `timeout-minutes` | number | `15` | Timeout for the CI job |
-
-</details>
-
-<details>
-<summary><b>go-ci.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `go-version` | string | `1.23` | Go version |
-| `run-vet` | boolean | `true` | Run go vet |
-| `run-staticcheck` | boolean | `true` | Run staticcheck |
-| `run-coverage` | boolean | `false` | Generate coverage report |
-| `run-cross-platform` | boolean | `false` | Test on macOS and Windows |
-| `runner` | string | `ubuntu-latest` | Runner label |
-| `timeout-minutes` | number | `15` | Timeout for jobs |
-
-</details>
-
-<details>
-<summary><b>release.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `language` | string | required | rust, python, node, or go |
-| `dry-run` | boolean | `false` | Skip actual publish |
-| `rust-targets` | string | (linux/amd64) | Cross-compilation targets (Rust) |
-| `go-targets` | string | (linux/amd64) | Cross-compilation targets (Go) |
-
-</details>
-
-<details>
-<summary><b>security.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `language` | string | `auto` | rust, python, node, go, auto |
-| `fail-on-vulnerability` | boolean | `true` | Fail on findings |
-| `severity-threshold` | string | `medium` | low, medium, high, critical |
-| `runner` | string | `ubuntu-latest` | Runner label |
-
-</details>
-
-<details>
-<summary><b>docker.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `image-name` | string | required | Docker image name |
-| `dockerfile` | string | `Dockerfile` | Path to Dockerfile |
-| `platforms` | string | `linux/amd64,linux/arm64` | Target platforms |
-| `push` | boolean | `true` | Push to registry |
-| `registry` | string | `ghcr.io` | Container registry |
-
-</details>
-
-<details>
-<summary><b>docs.yml</b></summary>
-
-| Input | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `type` | string | required | rust, python-mkdocs, python-sphinx, static |
-| `deploy` | boolean | `true` | Deploy the built docs (see `host`) |
-| `host` | string | `pages` | `pages` (GitHub Pages) or `cloudflare` (Workers static assets) |
-| `domain` | string | `''` | Host name served on Cloudflare, e.g. `doc.example.com` (`host: cloudflare`) |
-| `zone` | string | `''` | Cloudflare zone; default: `domain` without its first label |
-| `worker-name` | string | `''` | Worker name; default: `<repository>-docs`, plus `-preview` off the default branch |
-| `working-directory` | string | `.` | Working directory |
-| `python-version` | string | `3.12` | Python version (for Python docs) |
-| `rust-version` | string | `nightly` | Rust toolchain (for Rust docs). Exported as `RUSTUP_TOOLCHAIN` and verified, as in `rust-ci.yml` |
-| `cname` | string | `''` | Custom domain for GitHub Pages |
-| `redirect-crate` | string | `''` | Crate name for redirect (Rust) |
-| `cargo-doc-packages` | string | `--workspace` | Packages `cargo doc` documents, e.g. `-p foo` or `--workspace --exclude xtask` (Rust) |
-| `mdbook-version` | string | `''` | Install this mdBook version before `post-build`, e.g. `0.5.4` (Rust) |
-| `post-build` | string | `''` | Shell run after `cargo doc`, from `working-directory`, to add pages to the site, e.g. a user manual (Rust). `$SITE` is the built tree, `$DOCS_URL` its `https://` base URL |
-
-With `host: cloudflare`, pass `secrets: inherit` (the caller needs the
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). The default
-branch deploys production on `domain`; any other pushed branch deploys a
-workers.dev preview. Rust docs get a 301 from `/` and `/<crate>` to the
-crate's `index.html` and from each directory URL to its `index.html`
-(rustdoc links files by name), security headers with a Content Security
-Policy that allows rustdoc's inline scripts and handlers by hash, and a
-`noindex` 404 page served with status 404. rustdoc's redirect stubs (one
-per re-export or macro alias) become 301 rules, so their inline scripts
-stay out of the policy. GitHub Pages stays the default.
-
-```yaml
-  docs:
-    if: github.event_name == 'push'
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
-    with:
-      type: rust
-      redirect-crate: my_crate
-      host: cloudflare
-      domain: doc.example.com
-    secrets: inherit
-```
-
-</details>
-
----
-
-## ARM64 Runners
-
-All CI workflows accept a `runner` input. ARM64 runners are 39% cheaper since January 2026:
-
-```yaml
-jobs:
-  ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
-    with:
-      runner: 'ubuntu-24.04-arm'
-```
-
----
-
-## Required Secrets
-
-With Trusted Publishing (OIDC), fewer secrets are needed:
-
-| Secret | Used By | Required? |
-| :--- | :--- | :--- |
-| `CRATES_TOKEN` | release.yml | Only if Trusted Publishing not configured |
-| `PYPI_TOKEN` | release.yml | Only if Trusted Publishing not configured |
-| `NPM_TOKEN` | release.yml | Yes (for npm publish) |
-| `CODECOV_TOKEN` | *-ci.yml | Optional (for coverage upload) |
-| `DOCKER_USERNAME` | docker.yml | Only for Docker Hub (not ghcr.io) |
-| `DOCKER_PASSWORD` | docker.yml | Only for Docker Hub (not ghcr.io) |
-
----
-
-## What's Included
-
-<details>
-<summary><b>Templates</b></summary>
-
-Copy these to your repository:
-
-- `templates/dependabot.yml` -> `.github/dependabot.yml` — Automated dependency updates for Cargo, pip, npm, Go, GitHub Actions, Docker
-- `templates/labeler.yml` -> `.github/labeler.yml` — PR labels by file path (Rust, Python, Node, Go, CI, Docker, tests, security)
-
-</details>
-
-<details>
-<summary><b>Security and compliance</b></summary>
-
-- **SHA-pinned actions** across all 13 workflows (39 unique actions)
-- **Hash-pinned Python tools**: every `pip install` uses `--require-hashes`
-- **`permissions: {}`** at workflow level with granular job-level overrides
-- **SLSA Build Level 3** provenance via `actions/attest-build-provenance`
-- **Sigstore cosign** keyless container signing
-- **SBOM** (SPDX) generated for all release artifacts
-- **OpenSSF Scorecard** weekly self-assessment
-- **CodeQL** static analysis for all supported languages
-- **Dependency review** on pull requests
-- **Language-specific audits** — cargo-audit, cargo-deny, pip-audit, bandit, npm audit, govulncheck
-
-</details>
-
-<details>
-<summary><b>Billing optimisation</b></summary>
-
-- **Job consolidation** — Python CI: 2 jobs (was 5), Node CI: 1 job (was 4)
-- **Shallow clones** with `fetch-depth: 1`, `persist-credentials: false`
-- **Aggressive caching** — Rust cache, Node cache, uv, setup-go
-- **Prebuilt binaries** via `taiki-e/install-action` (seconds vs minutes)
-- **Timeouts on every job** — prevents runaway billing
-- **Short artifact retention** — 1-7 days per use case
-- **ARM64 runner support** — 39% cheaper since January 2026
-- **`CARGO_PROFILE_DEV_DEBUG: 0`** — 30-50% less Rust compile time in CI
-- **`CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse`** — fast crate index access
-
-</details>
-
-<details>
-<summary><b>Test coverage</b></summary>
-
-- **93 structural assertions** in `tests/validate.sh`
-- **actionlint** — zero errors, zero shellcheck warnings
-- **yamllint** — zero errors across all YAML files
-- **Zero mutable tags** — verified by grep
-- **100% permission coverage** — every workflow declares `permissions: {}`
-- **100% timeout coverage** — every job has `timeout-minutes`
-
-</details>
+- Only GitHub Actions. There is nothing for GitLab CI, Jenkins or other
+  systems.
+- The tool choices are fixed: cargo-tarpaulin for Rust coverage, ruff
+  and mypy for Python, staticcheck for Go. A project that needs other
+  tools writes its own workflow.
+- Python projects on 3.9 or 3.10 cannot use the locked tools with `pip`
+  or `poetry`.
+- Versions are `0.0.x`, and the workflows are shaped by one portfolio's
+  needs. Pin a release and read the CHANGELOG before moving the pin.
 
 ---
 
 ## Development
 
 ```bash
-# Validate all workflows
-actionlint
-
-# Lint all YAML
-yamllint -d '{extends: default, rules: {line-length: {max: 200}, truthy: disable, comments-indentation: disable, document-start: disable}}' .github/workflows/ templates/
-
-# Run the full test suite (93 assertions)
-bash tests/validate.sh
-
-# Resolve an action SHA for pinning
-gh api repos/actions/checkout/commits/v4 --jq '.sha'
+make check    # every check CI runs: yamllint, actionlint, tests/validate.sh
+make docs     # regenerate the reference tables in docs/CALLERS.md
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for SHA pinning requirements and PR guidelines.
+`make check` needs `actionlint` and `yamllint` on `PATH`. CI runs the same
+checks in the "Validate Workflows" job, a required check on `main`, and
+CodeQL analyses the workflows on every pull request. Every new input or
+behaviour ships with a check in `tests/validate.sh`. There is no fuzzing:
+the only parsers read this repository's own workflow files
+(`scripts/workflow-docs.py`) or the rustdoc output the same job has just
+built from the caller's code (`docs.yml`), never input from outside the
+run. See [CONTRIBUTING.md](CONTRIBUTING.md) for the pinning rules.
 
 ---
 
-**THE ARCHITECT** ᛫ [Sebastien Rousseau](https://sebastienrousseau.com)
-**THE ENGINE** ᛞ [EUXIS](https://euxis.co) ᛫ Enterprise Unified Execution Intelligence System
+## Security
+
+The workflows run with `permissions: {}` by default, pin every action by
+commit SHA and every Python tool by hash, and keep credentials out of
+checkouts. Dependabot updates actions and locks with a 14-day cooldown,
+and CodeQL and the OpenSSF Scorecard run on `main`. From the release
+after v0.0.6, each release of this repository carries a source archive,
+its build provenance (`.intoto.jsonl`) and a `SHA256SUMS` signed with
+Sigstore (`SHA256SUMS.sigstore.json`), attached by
+`.github/workflows/release-assets.yml`.
+
+The project holds the
+[OpenSSF Best Practices passing badge](https://www.bestpractices.dev/projects/17356).
+
+Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Documentation
+
+- [docs/CALLERS.md](docs/CALLERS.md): how to call each workflow; every input, secret, output and permission
+- [docs/POLICIES.md](docs/POLICIES.md): versioning, the caller contract, minimum toolchain, dependencies
+- [CONTRIBUTING.md](CONTRIBUTING.md): pinning rules, tool locks, workflow requirements
+- [SECURITY.md](SECURITY.md): reporting and security controls
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+## Stability guarantees
+
+Versions rise by `0.0.1` per release. A caller pins a release's commit,
+so a release never changes under it. A workflow's file name, its inputs
+with their types and defaults, its secrets and outputs, and the
+permissions it asks for are the contract: removing or renaming one,
+changing a default's behaviour or asking for a wider permission is
+breaking, and the CHANGELOG says so. The Python floor is 3.11 and rises
+only in a release whose CHANGELOG says so. Details in
+[docs/POLICIES.md](docs/POLICIES.md).
 
 ---
 
 ## License
 
-Dual-licensed under [Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
+Dual-licensed under either:
 
-<p align="right"><a href="#pipelines">Back to Top</a></p>
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT License ([LICENSE-MIT](LICENSE-MIT) or <https://spdx.org/licenses/MIT.html>)
+
+at your option.

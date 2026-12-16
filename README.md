@@ -233,6 +233,7 @@ for `docs.yml` with `host: cloudflare`.
 | [`examples/rust-caller.yml`](examples/rust-caller.yml) | `rust-ci.yml`, `security.yml`, `docs.yml` |
 | [`examples/python-caller.yml`](examples/python-caller.yml) | `python-ci.yml`, `security.yml`, `release.yml` |
 | [`examples/node-caller.yml`](examples/node-caller.yml) | `node-ci.yml`, `security.yml`, `release.yml` |
+| [`examples/static-docs-caller.yml`](examples/static-docs-caller.yml) | `docs.yml` (`type: static`, `build-command`, `host: cloudflare`) |
 | [`examples/go-caller.yml`](examples/go-caller.yml) | `go-ci.yml`, `security.yml` |
 | [`examples/docker-caller.yml`](examples/docker-caller.yml) | `docker.yml` |
 | [`examples/full-stack.yml`](examples/full-stack.yml) | CI, security, docs, release, labeler and stale together |

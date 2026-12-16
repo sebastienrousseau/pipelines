@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   job's read-only token and no secrets. It defaults to empty, so
   existing callers are unchanged; the static job's timeout rises from 2
   to 10 minutes to leave room for a build. Tested in `tests/validate.sh`
-  (section 22).
+  (section 22); `examples/static-docs-caller.yml` shows a caller.
 - **Signed release assets for this repository.**
   `.github/workflows/release-assets.yml` runs on a `v*` tag: it archives
   the tagged tree, attests its build provenance, writes `SHA256SUMS`,

@@ -35,8 +35,8 @@ An input listed below that is newer than the release you pin is not
 there yet: `CHANGELOG.md` names what each release added, and the
 `## [Unreleased]` section what is still to ship. For example, the
 Cloudflare inputs of `docs.yml` (`host`, `domain`, `zone`,
-`worker-name`) and `cargo-doc-packages`, `mdbook-version` and
-`post-build` arrived after v0.0.6.
+`worker-name`), `build-command`, `cargo-doc-packages`, `mdbook-version`
+and `post-build` arrived after v0.0.6.
 
 ## Permissions
 
@@ -70,8 +70,10 @@ the Cloudflare ones only for `docs.yml` with `host: cloudflare`.
 
 Complete caller files are in [`examples/`](../examples/):
 `rust-caller.yml`, `python-caller.yml`, `node-caller.yml`,
-`go-caller.yml`, `docker-caller.yml`, and `full-stack.yml`, which calls
-CI, security, docs, release, labeler and stale together.
+`go-caller.yml`, `docker-caller.yml`, `static-docs-caller.yml` (a site
+built in CI with `build-command` and served from Cloudflare Workers), and
+`full-stack.yml`, which calls CI, security, docs, release, labeler and
+stale together.
 
 `labeler.yml` reads its rules from `.github/labeler.yml` in the calling
 repository; copy [`templates/labeler.yml`](../templates/labeler.yml)

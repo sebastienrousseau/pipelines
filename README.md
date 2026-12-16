@@ -276,7 +276,11 @@ run. See [CONTRIBUTING.md](CONTRIBUTING.md) for the pinning rules.
 The workflows run with `permissions: {}` by default, pin every action by
 commit SHA and every Python tool by hash, and keep credentials out of
 checkouts. Dependabot updates actions and locks with a 14-day cooldown,
-and CodeQL and the OpenSSF Scorecard run on `main`.
+and CodeQL and the OpenSSF Scorecard run on `main`. From the release
+after v0.0.6, each release of this repository carries a source archive,
+its build provenance (`.intoto.jsonl`) and a `SHA256SUMS` signed with
+Sigstore (`SHA256SUMS.sigstore.json`), attached by
+`.github/workflows/release-assets.yml`.
 
 The project holds the
 [OpenSSF Best Practices passing badge](https://www.bestpractices.dev/projects/17356).

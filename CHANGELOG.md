@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Signed release assets for this repository.**
+  `.github/workflows/release-assets.yml` runs on a `v*` tag: it archives
+  the tagged tree, attests its build provenance, writes `SHA256SUMS`,
+  signs it with Sigstore (keyless) and attaches the four files to the
+  tag's release, opening a draft with the Checksums section if there is
+  none yet. OpenSSF Scorecard's Signed-Releases check found no release
+  assets (score -1); it looks for exactly these `.sigstore.json` and
+  `.intoto.jsonl` files. It uses only actions the repository already
+  pins (attest-build-provenance, cosign-installer, upload and download
+  artifact). Tested in `tests/validate.sh` (section 21).
 - **A caller guide, `docs/CALLERS.md`.** How to pin, which permissions
   to grant, how secrets pass, and a table of every input, secret and
   output of each reusable workflow. The tables are generated from the

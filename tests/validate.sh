@@ -215,6 +215,17 @@ echo "=== 20. Caller Guide ==="
 check "docs/CALLERS.md reference matches the workflows" "python3 scripts/workflow-docs.py --check docs/CALLERS.md"
 
 echo ""
+echo "=== 21. Signed Release Assets ==="
+# This repository's own releases carry SHA256SUMS, its Sigstore bundle
+# and the build provenance, which OpenSSF Scorecard's Signed-Releases
+# check looks for (*.sigstore.json, *.intoto.jsonl).
+ASSETS="$WORKFLOWS/release-assets.yml"
+check "release-assets.yml runs on release tags" "grep -qF \"tags: ['v*']\" '$ASSETS'"
+check "release-assets.yml attests build provenance" "grep -qF 'actions/attest-build-provenance@' '$ASSETS' && grep -qF '.intoto.jsonl' '$ASSETS'"
+check "release-assets.yml signs SHA256SUMS with Sigstore" "grep -qF 'cosign sign-blob --yes --bundle release/SHA256SUMS.sigstore.json release/SHA256SUMS' '$ASSETS'"
+check "release-assets.yml titles a new release <project> <version>" "grep -qF -- '--title \"pipelines \${TAG#v}\"' '$ASSETS'"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

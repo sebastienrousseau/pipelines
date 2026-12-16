@@ -16,9 +16,13 @@ jobs:
   docs:
     if: github.ref == 'refs/heads/main'
     uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@6e19e618369bc6e8348233ed020b1c54b80619d6 # v0.0.7 (pre-release head; repin to the tag at release)
+    # The union of docs.yml's jobs (docs/CALLERS.md), even though the
+    # Pages deploy is skipped with host: cloudflare.
     permissions:
-      contents: read
       actions: read
+      contents: read
+      id-token: write
+      pages: write
     with:
       type: static
       build-command: make site

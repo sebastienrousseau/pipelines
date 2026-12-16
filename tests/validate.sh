@@ -70,7 +70,7 @@ check "CONTRIBUTING.md exists" "test -f CONTRIBUTING.md"
 check "CODE_OF_CONDUCT.md exists" "test -f CODE_OF_CONDUCT.md"
 check "README.md exists" "test -f README.md"
 check "LICENSE-MIT exists" "test -f LICENSE-MIT"
-check "LICENSE-APACHE exists" "test -f LICENSE-APACHE"
+check "LICENSE-APACHE holds the full licence text" "grep -q 'END OF TERMS AND CONDITIONS' LICENSE-APACHE"
 
 echo ""
 echo "=== 9. Workflow Coverage ==="

@@ -55,6 +55,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **`LICENSE-APACHE` holds the Apache License 2.0 itself.** It held only
+  the short notice that applies the licence, not its terms. It now
+  carries the terms verbatim from apache.org, followed by that notice.
+  The licensing, Apache-2.0 or MIT, is unchanged, and so is the root
+  `LICENSE` pointer that bestpractices.dev's `license_location` check
+  reads.
 - **`docs.yml` serves rustdoc's redirect stubs as 301s on Cloudflare.**
   rustdoc writes a stub page for every re-export and macro alias, each
   with its own inline `location.replace()`, and every one added a hash

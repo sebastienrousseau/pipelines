@@ -226,6 +226,21 @@ check "release-assets.yml signs SHA256SUMS with Sigstore" "grep -qF 'cosign sign
 check "release-assets.yml titles a new release <project> <version>" "grep -qF -- '--title \"pipelines \${TAG#v}\"' '$ASSETS'"
 
 echo ""
+echo "=== 22. Static Docs Build Command ==="
+# type: static can build the site in CI before the upload. The command is
+# the caller's text: it reaches the shell through env, runs with the
+# job's read-only token and no secrets, and is off unless set.
+static_job() { awk '/^  build-static:/{f=1} f&&/^  [a-z-]+:$/&&!/build-static/{exit} f' "$DOCS"; }
+check "docs.yml build-command input defaults to empty" \
+  "awk '/^      build-command:/{f=1} f&&/default:/{print; exit}' '$DOCS' | grep -q \"''\""
+check "docs.yml static build runs only when build-command is set" "static_job | grep -qF \"if: inputs.build-command != ''\""
+check "docs.yml build-command reaches the shell through env" \
+  "static_job | grep -qF 'BUILD_COMMAND: \${{ inputs.build-command }}' && static_job | grep -qF 'bash -euo pipefail -c \"\$BUILD_COMMAND\"'"
+check "docs.yml static build runs from working-directory" "static_job | grep -qF 'working-directory: \${{ inputs.working-directory }}'"
+check "docs.yml static build job reads only" "static_job | grep -A1 '^    permissions:' | grep -q 'contents: read' && ! static_job | grep -q 'write'"
+check "docs.yml static build passes no secrets" "! static_job | grep -q 'secrets\.[A-Z]'"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

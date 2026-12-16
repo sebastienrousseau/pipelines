@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **`docs.yml` builds a static site in CI.** A new `build-command`
+  input runs from `working-directory` before the `type: static` upload,
+  so a site generated in the caller's repository (a Makefile target, a
+  script) is deployed without committing the output; `output-directory`
+  names what it writes. The command reaches the shell through an
+  environment variable, never spliced into `run:`, and runs with the
+  job's read-only token and no secrets. It defaults to empty, so
+  existing callers are unchanged; the static job's timeout rises from 2
+  to 10 minutes to leave room for a build. Tested in `tests/validate.sh`
+  (section 22).
 - **Signed release assets for this repository.**
   `.github/workflows/release-assets.yml` runs on a `v*` tag: it archives
   the tagged tree, attests its build provenance, writes `SHA256SUMS`,

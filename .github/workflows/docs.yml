@@ -35,6 +35,13 @@ on:
         description: 'Output directory for built docs'
         default: ''
         type: string
+      build-command:
+        description: >-
+          Shell run from working-directory before the upload (static only), to
+          build the site in CI; set output-directory to what it writes. Runs
+          with a read-only token and no secrets
+        default: ''
+        type: string
       python-version:
         description: 'Python version (for Python docs)'
         default: '3.12'
@@ -299,7 +306,7 @@ jobs:
     name: Build Static
     runs-on: ubuntu-latest
     if: inputs.type == 'static'
-    timeout-minutes: 2
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -308,6 +315,19 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
           show-progress: false
+
+      # The caller's build command is data: it reaches the shell through
+      # env, never spliced into this file, and runs with this job's
+      # read-only token and no secrets.
+      - name: Build
+        if: inputs.build-command != ''
+        working-directory: ${{ inputs.working-directory }}
+        shell: bash
+        env:
+          BUILD_COMMAND: ${{ inputs.build-command }}
+        run: |
+          set -euo pipefail
+          bash -euo pipefail -c "$BUILD_COMMAND"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

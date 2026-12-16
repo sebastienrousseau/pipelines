@@ -197,6 +197,23 @@ check "docs.yml puts the stub 301s before the dynamic rules" "grep -qF 'lines[:f
 check "docs.yml refuses a CSP line over 2,000 characters" "grep -qF 'Cloudflare allows 2,000 per _headers line' '$DOCS'"
 
 echo ""
+echo "=== 19. Callers Pin by Full SHA ==="
+# Decision D4: the README, docs/ and examples/ show every reusable
+# workflow pinned by a 40-hex commit with a version comment, never @main.
+PINS="tests/fixtures/pins"
+check "README, docs and examples pin pipelines by full SHA" "bash scripts/check-pins.sh"
+check "check-pins.sh accepts a SHA with a version comment" "bash scripts/check-pins.sh $PINS/pinned.yml"
+for f in branch tag short-sha no-comment; do
+  check "check-pins.sh rejects the $f form" "! bash scripts/check-pins.sh $PINS/$f.yml"
+done
+
+echo ""
+echo "=== 20. Caller Guide ==="
+# docs/CALLERS.md's reference tables are generated from the workflows'
+# inputs, secrets, outputs and job permissions, never written by hand.
+check "docs/CALLERS.md reference matches the workflows" "python3 scripts/workflow-docs.py --check docs/CALLERS.md"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

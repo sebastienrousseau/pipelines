@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **A caller guide, `docs/CALLERS.md`.** How to pin, which permissions
+  to grant, how secrets pass, and a table of every input, secret and
+  output of each reusable workflow. The tables are generated from the
+  workflow files by `scripts/workflow-docs.py`, and `tests/validate.sh`
+  (section 20) fails when they are stale, so they cannot drift the way
+  the README's hand-written tables had (`ruff-version` still said
+  `0.17.4`; `pnpm-version`, `allow-ghsas`, `output-directory` and four
+  `docker.yml` inputs were missing).
+
 - **`docs.yml` builds extra pages into Rust docs.** `post-build` runs a
   shell script after `cargo doc`, with `$SITE` (the built tree) and
   `$DOCS_URL` (its `https://` base URL), and `mdbook-version` installs
@@ -19,6 +28,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (default `--workspace`, as before) lets a workspace leave out an
   internal crate, such as rlg's `xtask` or noyalib's unpublished
   benchmark crate.
+
+### Changed
+
+- **Callers pin pipelines by full commit SHA, never `@main`.** The
+  README, `examples/` and the usage comments in `docker.yml`,
+  `labeler.yml`, `node-ci.yml` and `stale.yml` now show
+  `uses: sebastienrousseau/pipelines/.github/workflows/<file>.yml@<sha> # v0.0.6`,
+  the commit of the latest release, which Dependabot moves with its
+  comment. `scripts/check-pins.sh`, run by `tests/validate.sh`
+  (section 19), fails on a branch, a tag, a short SHA or a SHA without
+  its version comment; on the previous README and examples it listed 27
+  references at `@main`.
 
 ### Fixed
 

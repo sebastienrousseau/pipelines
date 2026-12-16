@@ -1,0 +1,1 @@
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af # v0.0.6

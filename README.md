@@ -29,7 +29,7 @@ on: [push, pull_request]
 
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       run-coverage: true
     secrets:
@@ -116,7 +116,7 @@ graph TD
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       run-coverage: true
     secrets:
@@ -128,14 +128,14 @@ jobs:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       package-manager: uv
       run-coverage: true
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       language: python
     permissions:
@@ -149,7 +149,7 @@ jobs:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/node-ci.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/node-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       node-version: '22'
       package-manager: pnpm
@@ -160,7 +160,7 @@ jobs:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/go-ci.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/go-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       go-version: '1.23'
       run-coverage: true
@@ -171,7 +171,7 @@ jobs:
 ```yaml
 jobs:
   docker:
-    uses: sebastienrousseau/pipelines/.github/workflows/docker.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/docker.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       image-name: my-app
     permissions:
@@ -358,7 +358,7 @@ stay out of the policy. GitHub Pages stays the default.
 ```yaml
   docs:
     if: github.event_name == 'push'
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       type: rust
       redirect-crate: my_crate
@@ -378,7 +378,7 @@ All CI workflows accept a `runner` input. ARM64 runners are 39% cheaper since Ja
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
     with:
       runner: 'ubuntu-24.04-arm'
 ```

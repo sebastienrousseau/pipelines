@@ -18,6 +18,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   existing callers are unchanged; the static job's timeout rises from 2
   to 10 minutes to leave room for a build. Tested in `tests/validate.sh`
   (section 22); `examples/static-docs-caller.yml` shows a caller.
+- **`docs.yml` sets up uv for a static build.** `setup-uv: true` installs
+  Python (`python-version`) and uv, with the actions the repository
+  already pins, before `build-command`, so a site built from a uv
+  project (`uv run --frozen`, as the standards manual is) builds in CI.
+  It defaults to false. Tested in `tests/validate.sh` (section 22).
 - **Signed release assets for this repository.**
   `.github/workflows/release-assets.yml` runs on a `v*` tag: it archives
   the tagged tree, attests its build provenance, writes `SHA256SUMS`,

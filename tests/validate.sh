@@ -239,6 +239,10 @@ check "docs.yml build-command reaches the shell through env" \
 check "docs.yml static build runs from working-directory" "static_job | grep -qF 'working-directory: \${{ inputs.working-directory }}'"
 check "docs.yml static build job reads only" "static_job | grep -A1 '^    permissions:' | grep -q 'contents: read' && ! static_job | grep -q 'write'"
 check "docs.yml static build passes no secrets" "! static_job | grep -q 'secrets\.[A-Z]'"
+check "docs.yml setup-uv input defaults to false" \
+  "awk '/^      setup-uv:/{f=1} f&&/default:/{print; exit}' '$DOCS' | grep -q 'false'"
+check "docs.yml static build sets up Python and uv only when asked" \
+  "static_job | grep -B1 -A1 'actions/setup-python@' | grep -qF 'if: inputs.setup-uv' && static_job | grep -B1 -A1 'astral-sh/setup-uv@' | grep -qF 'if: inputs.setup-uv'"
 
 echo ""
 echo "==============================="

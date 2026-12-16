@@ -16,7 +16,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the README's hand-written tables had (`ruff-version` still said
   `0.17.4`; `pnpm-version`, `allow-ghsas`, `output-directory` and four
   `docker.yml` inputs were missing).
-
 - **`docs.yml` builds extra pages into Rust docs.** `post-build` runs a
   shell script after `cargo doc`, with `$SITE` (the built tree) and
   `$DOCS_URL` (its `https://` base URL), and `mdbook-version` installs
@@ -28,6 +27,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (default `--workspace`, as before) lets a workspace leave out an
   internal crate, such as rlg's `xtask` or noyalib's unpublished
   benchmark crate.
+- **`make check` runs every check CI runs.** A `Makefile` gives the
+  repository one gate (`tests/validate.sh`: yamllint, actionlint and
+  the structural tests), and `make docs` regenerates the caller guide's
+  tables.
 
 ### Changed
 

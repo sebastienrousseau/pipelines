@@ -15,7 +15,7 @@
   <a href="https://github.com/sebastienrousseau/pipelines/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/pipelines?style=for-the-badge&color=fc8d62&logo=githubactions" alt="Registry" height="28" /></a>
   <a href="docs/CALLERS.md"><img src="https://img.shields.io/badge/docs-caller%20guide-blue?style=for-the-badge&labelColor=555555&logo=markdown" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/pipelines"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/pipelines?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
-  <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
   <a href="https://github.com/sebastienrousseau/pipelines/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Python-3.11%2B-93450a.svg?style=for-the-badge&logo=githubactions" alt="Python 3.11 or later in python-ci.yml" height="28" /></a>
 </p>
 

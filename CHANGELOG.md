@@ -34,6 +34,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **The README follows the portfolio template.** Install, Requirements,
+  Quick Start, the ecosystem table, Configuration, Examples, When not to
+  use, Development, Security, Documentation and Stability guarantees, in
+  the template's order, with the logo from cloudcdn.pro. The input
+  tables moved to `docs/CALLERS.md`, where they are generated. Claims
+  the repository could not back (runner pricing, compile-time savings,
+  assertion counts) are gone. `docs/POLICIES.md` states the versioning,
+  the caller contract and the toolchain floor, and `CODE_OF_CONDUCT.md`
+  is new, worded as in sebastienrousseau/standards.
 - **Callers pin pipelines by full commit SHA, never `@main`.** The
   README, `examples/` and the usage comments in `docker.yml`,
   `labeler.yml`, `node-ci.yml` and `stale.yml` now show

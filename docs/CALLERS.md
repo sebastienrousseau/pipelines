@@ -126,6 +126,7 @@ Permissions to grant: `actions: read`, `contents: read`, `id-token: write`, `pag
 | `host` | string | `pages` | Where to deploy: pages (GitHub Pages) or cloudflare (Workers static assets) |
 | `domain` | string | `''` | Host name the docs are served on (host: cloudflare), e.g. doc.example.com |
 | `zone` | string | `''` | Cloudflare zone of domain (host: cloudflare); default: domain without its first label |
+| `inline-styles` | boolean | `false` | Allow inline &lt;style&gt; elements in the site CSP (host: cloudflare), for a theme whose scripts create them at run time, such as Zensical's search; scripts stay allowed by hash only |
 | `worker-name` | string | `''` | Worker name (host: cloudflare); default: &lt;repository&gt;-docs, and &lt;repository&gt;-docs-preview off the default branch |
 | `working-directory` | string | `.` | Working directory |
 | `output-directory` | string | `''` | Output directory for built docs |

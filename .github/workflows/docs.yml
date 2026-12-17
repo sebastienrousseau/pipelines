@@ -23,6 +23,10 @@ on:
         description: 'Cloudflare zone of domain (host: cloudflare); default: domain without its first label'
         default: ''
         type: string
+      inline-styles:
+        description: "Allow inline <style> elements in the site CSP (host: cloudflare), for a theme whose scripts create them at run time, such as Zensical's search; scripts stay allowed by hash only"
+        default: false
+        type: boolean
       worker-name:
         description: 'Worker name (host: cloudflare); default: <repository>-docs, and <repository>-docs-preview off the default branch'
         default: ''
@@ -398,6 +402,7 @@ jobs:
       TYPE: ${{ inputs.type }}
       DOMAIN: ${{ inputs.domain }}
       ZONE: ${{ inputs.zone }}
+      INLINE_STYLES: ${{ inputs.inline-styles }}
       WORKER: ${{ inputs.worker-name }}
       CRATE: ${{ inputs.redirect-crate }}
       REPO: ${{ github.event.repository.name }}
@@ -479,47 +484,64 @@ jobs:
               page.unlink()
           print(f"rustdoc redirect stubs: {len(found) - len(kept)} served as 301, {len(kept)} kept as pages")
           PY
-            # rustdoc's inline scripts (a font preload that differs only by
-            # page depth) and inline handlers (history.back() on the help
-            # and settings pages) are few and fixed: allow each by hash.
-            hashes=$(python3 - "$site" <<'PY'
+          fi
+          # Every site gets a Content-Security-Policy built from its own
+          # pages: each inline script, inline handler and <style> block is
+          # allowed by hash, 'unsafe-hashes' only when a page has inline
+          # handlers (rustdoc's history.back()), and style attributes only
+          # when a page has them (rustdoc's table alignment, Zensical's
+          # icons). Fonts, scripts and styles come from the site itself.
+          csp=$(python3 - "$site" "$INLINE_STYLES" <<'PY'
           import base64, hashlib, pathlib, re, sys
-          script = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S)
+          script = re.compile(r"<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>", re.S)
+          style = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S)
           handler = re.compile(r'\son[a-z]+="([^"]*)"')
-          found = set()
+          attr = re.compile(r'\sstyle="')
+          scripts, styles, handlers, attrs = set(), set(), set(), False
           for page in pathlib.Path(sys.argv[1]).rglob("*.html"):
               text = page.read_text(encoding="utf-8", errors="replace")
-              found.update(script.findall(text))
-              found.update(handler.findall(text))
+              # A JSON data block is never run, so it needs no hash.
+              scripts.update(body for tag, body in script.findall(text) if "application/json" not in tag)
+              styles.update(style.findall(text))
+              handlers.update(handler.findall(text))
+              attrs = attrs or bool(attr.search(text))
           digest = lambda s: base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
-          print(" ".join(sorted(f"'sha256-{digest(s)}'" for s in found if s.strip())))
+          hashes = lambda found: "".join(f" 'sha256-{digest(s)}'" for s in sorted(found) if s.strip())
+          print(f"inline: {len(scripts)} scripts, {len(styles)} style blocks, "
+                f"{len(handlers)} handlers, style attributes: {attrs}", file=sys.stderr)
+          policy = [
+              "default-src 'self'",
+              "script-src 'self'" + (" 'unsafe-hashes'" if handlers else "") + hashes(scripts | handlers),
+              # A browser ignores 'unsafe-inline' when a hash is present.
+              "style-src 'self' 'unsafe-inline'" if sys.argv[2] == "true" else "style-src 'self'" + hashes(styles),
+          ]
+          if attrs:
+              policy.append("style-src-attr 'unsafe-inline'")
+          policy += ["img-src 'self' data: https:", "font-src 'self'", "connect-src 'self'",
+                     "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+                     "frame-ancestors 'none'", "upgrade-insecure-requests"]
+          print("; ".join(policy))
           PY
-            )
-            echo "inline script and handler hashes: $(wc -w <<<"$hashes")"
-            # Style attributes are rustdoc's own (table alignment).
-            csp="default-src 'self'; script-src 'self' 'unsafe-hashes' $hashes;"
-            csp="$csp style-src 'self'; style-src-attr 'unsafe-inline';"
-            csp="$csp img-src 'self' data: https:; font-src 'self'; connect-src 'self';"
-            csp="$csp object-src 'none'; base-uri 'self'; form-action 'self';"
-            csp="$csp frame-ancestors 'none'; upgrade-insecure-requests"
-            # Cloudflare refuses a _headers line over 2,000 characters
-            # (API code 100324) only after uploading every asset.
-            if [ $(( ${#csp} + 31 )) -gt 2000 ]; then
-              echo "::error::the Content-Security-Policy line is ${#csp} characters with $(wc -w <<<"$hashes") inline script hashes; Cloudflare allows 2,000 per _headers line"
-              exit 1
-            fi
-            cat > "$site/_headers" <<EOF
+          )
+          # Cloudflare refuses a _headers line over 2,000 characters
+          # (API code 100324) only after uploading every asset.
+          if [ $(( ${#csp} + 31 )) -gt 2000 ]; then
+            echo "::error::the Content-Security-Policy line is ${#csp} characters; Cloudflare allows 2,000 per _headers line"
+            exit 1
+          fi
+          {
+            cat <<EOF
           /*
             Content-Security-Policy: $csp
             Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
             X-Content-Type-Options: nosniff
             Referrer-Policy: strict-origin-when-cross-origin
             Permissions-Policy: camera=(), geolocation=(), microphone=()
-
-          /static.files/*
-            Cache-Control: public, max-age=31536000, immutable
           EOF
-          fi
+            if [ "$TYPE" = rust ]; then
+              printf '\n/static.files/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+            fi
+          } > "$site/_headers"
           if [ ! -f "$site/404.html" ]; then
             home="/${CRATE:+$crate_dir/index.html}"
             printf '%s\n' '<!DOCTYPE html>' '<html lang="en">' '<head>' \

@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/node-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    uses: sebastienrousseau/pipelines/.github/workflows/node-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
     with:
       node-version: '22'
       package-manager: 'pnpm'
@@ -21,13 +21,13 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   security:
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
     with:
       language: node
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
     with:
       language: node
     secrets:

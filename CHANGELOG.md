@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Release notes list every asset.** `release-assets.yml` wrote the
+  draft's Checksums section from `SHA256SUMS`, which cannot hold its own
+  hash or that of its Sigstore bundle, so v0.0.7's notes listed two of
+  its four assets (corrected on the release by hand). It now sums every
+  attached file. Tested in `tests/validate.sh` (section 21).
+
+### Documentation
+
+- The README, the caller guide, the examples and the workflows' usage
+  comments pin v0.0.7 (`45443f2`) instead of v0.0.6.
+
 ## [0.0.7] - 2026-12-17
 
 ### Added

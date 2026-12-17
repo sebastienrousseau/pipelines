@@ -14,7 +14,7 @@ release, with the release's version as a comment:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
 ```
 
 A branch or a tag can be moved to other code after you review it; a
@@ -28,15 +28,16 @@ by CI, fails if the README, this guide, the workflow comments or
 To find the commit of a release:
 
 ```bash
-gh api repos/sebastienrousseau/pipelines/commits/v0.0.6 --jq .sha
+gh api repos/sebastienrousseau/pipelines/commits/v0.0.7 --jq .sha
 ```
 
 An input listed below that is newer than the release you pin is not
 there yet: `CHANGELOG.md` names what each release added, and the
 `## [Unreleased]` section what is still to ship. For example, the
 Cloudflare inputs of `docs.yml` (`host`, `domain`, `zone`,
-`worker-name`), `build-command`, `cargo-doc-packages`, `mdbook-version`
-and `post-build` arrived after v0.0.6.
+`worker-name`), `build-command`, `setup-uv`, `cargo-doc-packages`,
+`mdbook-version` and `post-build` arrived in v0.0.7: a caller pinned to
+v0.0.6 cannot pass them.
 
 ## Permissions
 
@@ -49,7 +50,7 @@ to start the run. For example, for `release.yml`:
 ```yaml
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@b73a5af562ddcf95b021cbafd22a583a78dde4a4 # v0.0.6
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
     with:
       language: python
     permissions:

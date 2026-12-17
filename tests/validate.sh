@@ -224,6 +224,8 @@ check "release-assets.yml runs on release tags" "grep -qF \"tags: ['v*']\" '$ASS
 check "release-assets.yml attests build provenance" "grep -qF 'actions/attest-build-provenance@' '$ASSETS' && grep -qF '.intoto.jsonl' '$ASSETS'"
 check "release-assets.yml signs SHA256SUMS with Sigstore" "grep -qF 'cosign sign-blob --yes --bundle release/SHA256SUMS.sigstore.json release/SHA256SUMS' '$ASSETS'"
 check "release-assets.yml titles a new release <project> <version>" "grep -qF -- '--title \"pipelines \${TAG#v}\"' '$ASSETS'"
+check "release-assets.yml sums every attached file into the notes" \
+  "grep -A3 -F \"echo '\\\`\\\`\\\`text'\" '$ASSETS' | grep -qF '(cd release && sha256sum -- * | sort -k2)'"
 
 echo ""
 echo "=== 22. Static Docs Build Command ==="

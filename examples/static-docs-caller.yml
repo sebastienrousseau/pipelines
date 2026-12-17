@@ -15,7 +15,7 @@ permissions: {}
 jobs:
   docs:
     if: github.ref == 'refs/heads/main'
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@6e19e618369bc6e8348233ed020b1c54b80619d6 # v0.0.7 (pre-release head; repin to the tag at release)
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
     # The union of docs.yml's jobs (docs/CALLERS.md), even though the
     # Pages deploy is skipped with host: cloudflare.
     permissions:

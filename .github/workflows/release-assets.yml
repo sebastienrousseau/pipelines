@@ -108,7 +108,9 @@ jobs:
             echo 'SHA-256 of every asset attached to this release:'
             echo
             echo '```text'
-            cat release/SHA256SUMS
+            # Every attached file, SHA256SUMS and its bundle included
+            # (AGENTS.md section 3: every asset's hash).
+            (cd release && sha256sum -- * | sort -k2)
             echo '```'
           } > notes.md
           gh release create "$TAG" release/* --repo "$REPO" --verify-tag --draft \

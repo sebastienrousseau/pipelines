@@ -164,7 +164,7 @@ are copied into the calling repository.
 | Releases | crates.io, PyPI and npm publishing with build provenance and SBOM | Stable |
 | Containers | Multi-platform images, cosign signatures, Trivy | Stable |
 | Docs | GitHub Pages deploy | Stable |
-| Docs | Cloudflare Workers deploy, 301 redirects, CSP headers | Stable (v0.0.7) |
+| Docs | Cloudflare Workers deploy, 301 redirects, CSP headers | Stable (v0.0.8) |
 | Supply chain | Actions pinned by SHA, Python tools by hash | Stable |
 
 ---

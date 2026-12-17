@@ -6,8 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`inline-styles` input for `docs.yml`** (default `false`). It allows
+  inline `<style>` elements in the site's Content-Security-Policy, for a
+  theme whose scripts create them at run time: Zensical's search builds
+  its stylesheet in a shadow root, so no hash taken from the pages can
+  cover it. Scripts stay allowed by hash only.
+
 ### Fixed
 
+- **Every Cloudflare docs site gets a Content-Security-Policy.** The
+  `_headers` file, with the CSP, HSTS, `nosniff`, referrer and
+  permissions policies, was written only for `type: rust`, so MkDocs,
+  Sphinx and static sites deployed with none (standards' manual among
+  them).
+  The policy is built from each site's own pages: inline scripts,
+  handlers and `<style>` blocks by hash, `'unsafe-hashes'` only when a
+  page has inline handlers, and style attributes only when a page has
+  them. A JSON data block is never run and gets no hash. Tested in
+  `tests/validate.sh` (section 23), which runs the deploy step on
+  fixture sites through `tests/host-files.sh`.
 - **Release notes list every asset.** `release-assets.yml` wrote the
   draft's Checksums section from `SHA256SUMS`, which cannot hold its own
   hash or that of its Sigstore bundle, so v0.0.7's notes listed two of

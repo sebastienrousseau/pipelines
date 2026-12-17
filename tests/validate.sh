@@ -247,6 +247,39 @@ check "docs.yml static build sets up Python and uv only when asked" \
   "static_job | grep -B1 -A1 'actions/setup-python@' | grep -qF 'if: inputs.setup-uv' && static_job | grep -B1 -A1 'astral-sh/setup-uv@' | grep -qF 'if: inputs.setup-uv'"
 
 echo ""
+echo "=== 23. Site Headers for Every Docs Type ==="
+# The Cloudflare deploy writes _headers with a Content-Security-Policy
+# for every site type, built from the site's own inline code. The step
+# runs here on fixture sites, as the deploy job runs it.
+sha() { printf '%s' "$1" | openssl dgst -sha256 -binary | base64; }
+STATIC_SITE=$(bash tests/host-files.sh "$DOCS" static tests/fixtures/sites/static 2>/dev/null)
+RUST_SITE=$(bash tests/host-files.sh "$DOCS" rust tests/fixtures/sites/rust 2>/dev/null)
+static_csp() { grep -F 'Content-Security-Policy:' "$STATIC_SITE/_headers"; }
+rust_csp() { grep -F 'Content-Security-Policy:' "$RUST_SITE/_headers"; }
+check "docs.yml writes a CSP for a static site" "static_csp"
+check "docs.yml writes a CSP for a rustdoc site" "rust_csp"
+SCRIPT_HERE=$(sha '__md_scope=new URL(".",location)')
+SCRIPT_UP=$(sha '__md_scope=new URL("..",location)')
+check "static CSP allows each inline script by hash" \
+  "static_csp | grep -qF \"'sha256-$SCRIPT_HERE'\" && static_csp | grep -qF \"'sha256-$SCRIPT_UP'\""
+check "static CSP allows the <style> block by hash" "static_csp | grep -qF \"style-src 'self' 'sha256-$(sha ':root{--accent:#0a7}')'\""
+check "static CSP hashes no JSON data block" "! static_csp | grep -qF \"$(sha '{\"base\":\".\"}')\""
+check "static CSP has no 'unsafe-hashes' without inline handlers" "! static_csp | grep -qF 'unsafe-hashes'"
+check "rustdoc CSP allows its inline handler by hash" \
+  "rust_csp | grep -qF \"'unsafe-hashes'\" && rust_csp | grep -qF \"'sha256-$(sha 'history.back()')'\""
+check "CSP allows style attributes only where pages have them" "static_csp | grep -qF \"style-src-attr 'unsafe-inline'\""
+INLINE_SITE=$(INLINE_STYLES=true bash tests/host-files.sh "$DOCS" static tests/fixtures/sites/static 2>/dev/null)
+inline_csp() { grep -F 'Content-Security-Policy:' "$INLINE_SITE/_headers"; }
+check "docs.yml inline-styles input defaults to false" \
+  "awk '/^      inline-styles:/{f=1} f&&/default:/{print; exit}' '$DOCS' | grep -q 'false'"
+check "inline-styles allows inline styles, with no style hash to cancel it" \
+  "inline_csp | grep -qF \"style-src 'self' 'unsafe-inline';\""
+check "inline-styles leaves scripts hash-only" \
+  "inline_csp | grep -qF \"'sha256-$SCRIPT_HERE'\" && ! inline_csp | grep -qE \"script-src[^;]*unsafe-inline\""
+check "only a rustdoc site caches /static.files/" \
+  "grep -qF '/static.files/*' '$RUST_SITE/_headers' && ! grep -qF '/static.files/*' '$STATIC_SITE/_headers'"
+
+echo ""
 echo "==============================="
 echo "Results: $PASS passed, $FAIL failed"
 echo "==============================="

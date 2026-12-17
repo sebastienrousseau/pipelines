@@ -129,6 +129,7 @@ Permissions to grant: `actions: read`, `contents: read`, `id-token: write`, `pag
 | `working-directory` | string | `.` | Working directory |
 | `output-directory` | string | `''` | Output directory for built docs |
 | `build-command` | string | `''` | Shell run from working-directory before the upload (static only), to build the site in CI; set output-directory to what it writes. Runs with a read-only token and no secrets |
+| `setup-uv` | boolean | `false` | Set up Python (python-version) and uv before build-command (static only), for a site built from a uv project |
 | `python-version` | string | `3.12` | Python version (for Python docs) |
 | `rust-version` | string | `nightly` | Rust toolchain version |
 | `cname` | string | `''` | Custom domain for GitHub Pages |

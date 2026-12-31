@@ -250,7 +250,7 @@ Permissions to grant: `contents: read`.
 | `run-cross-platform` | boolean | `false` | Run tests on macOS and Windows |
 | `coverage-exclude` | string | `''` | Files to exclude from coverage (comma-separated globs) |
 | `coverage-exclude-packages` | string | `''` | Comma-separated list of packages to exclude from coverage |
-| `coverage-engine` | string | `ptrace` | cargo-tarpaulin's engine: 'ptrace' (its Linux default) or 'llvm' (source-based coverage, the instrumentation cargo llvm-cov uses). |
+| `coverage-engine` | string | `llvm` | cargo-tarpaulin's engine: 'llvm' (source-based coverage, the instrumentation cargo llvm-cov uses) or 'ptrace' (the default up to v0.0.8, which reports lines that ran as missed). |
 | `runner` | string | `ubuntu-latest` | Runner label (e.g. ubuntu-latest, ubuntu-24.04-arm) |
 | `timeout-minutes` | number | `20` | Timeout for the main check job |
 

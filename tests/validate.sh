@@ -151,8 +151,10 @@ done
 echo ""
 echo "=== 16. Rust Coverage Engine ==="
 RUST_CI="$WORKFLOWS/rust-ci.yml"
-check "rust-ci.yml declares coverage-engine with default ptrace" \
-  "awk '/^      coverage-engine:/{f=1} f&&/default:/{print; exit}' '$RUST_CI' | grep -q \"'ptrace'\""
+# ptrace reports lines that ran as missed, so it is there for callers that
+# ask for it, never the default.
+check "rust-ci.yml declares coverage-engine with default llvm" \
+  "awk '/^      coverage-engine:/{f=1} f&&/default:/{print; exit}' '$RUST_CI' | grep -q \"'llvm'\""
 check "rust-ci.yml passes the engine to tarpaulin" \
   "grep -qF -- '--engine \"\$ENGINE\"' '$RUST_CI'"
 check "rust-ci.yml rejects engines other than ptrace and llvm" \

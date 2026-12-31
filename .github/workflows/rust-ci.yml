@@ -41,9 +41,10 @@ on:
         type: string
       coverage-engine:
         description: >-
-          cargo-tarpaulin's engine: 'ptrace' (its Linux default) or 'llvm'
-          (source-based coverage, the instrumentation cargo llvm-cov uses).
-        default: 'ptrace'
+          cargo-tarpaulin's engine: 'llvm' (source-based coverage, the
+          instrumentation cargo llvm-cov uses) or 'ptrace' (the default up
+          to v0.0.8, which reports lines that ran as missed).
+        default: 'llvm'
         type: string
       runner:
         description: 'Runner label (e.g. ubuntu-latest, ubuntu-24.04-arm)'

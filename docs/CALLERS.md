@@ -205,7 +205,7 @@ Permissions to grant: `contents: read`.
 | `python-versions` | string | `["3.11", "3.12"]` | JSON array of versions for matrix testing |
 | `run-mypy` | boolean | `true` | Run type checking |
 | `run-ruff` | boolean | `true` | Run ruff linting |
-| `ruff-version` | string | `0.17.6` | Pinned ruff version. With package-manager uv any version works and an empty string installs the latest release. pip and poetry install ruff from the hash-pinned requirements/ruff.txt, so they accept only the version locked there (the default). |
+| `ruff-version` | string | `0.17.7` | Pinned ruff version. With package-manager uv any version works and an empty string installs the latest release. pip and poetry install ruff from the hash-pinned requirements/ruff.txt, so they accept only the version locked there (the default). |
 | `mypy-version` | string | `2.4.1` | Pinned mypy version for package-manager pip, which installs it from the hash-pinned requirements/mypy.txt and accepts only the version locked there (the default). poetry and uv run the project's own mypy. |
 | `requirements-file` | string | `requirements-dev.txt` | Hash-pinned requirements file that package-manager pip installs before the project itself (with --no-deps). Generate it with `uv pip compile pyproject.toml --extra dev --universal --generate-hashes -o requirements-dev.txt`. |
 | `run-coverage` | boolean | `false` | Generate coverage report |

@@ -147,6 +147,23 @@ check "every fetched lock exists in requirements/" "[ -z \"\$(missing_locks)\" ]
 for tool in ruff mypy; do
   check "$tool-version default matches requirements/$tool.txt" "locked_default $tool"
 done
+# The Python that docs.yml sets up for JOB when a caller names none must be
+# at least the one its lock was resolved for (`--python-version` in the
+# lock's header). sphinx.txt once held only Sphinx 9.2.0, which needs 3.13,
+# while the job ran on 3.12, so pip found nothing to install.
+default_python_fits_lock() {
+  local job=$1 lock=$2 default resolved
+  default=$(awk -v job="  $job:" '$0==job{f=1} f&&/python-version: /{print; exit}' "$WORKFLOWS/docs.yml" \
+    | sed -n "s/.*|| '\([0-9.]*\)'.*/\1/p")
+  resolved=$(sed -n '2s/.*--python-version \([0-9.]*\) .*/\1/p' "requirements/$lock.txt")
+  [ -n "$default" ] && [ -n "$resolved" ] \
+    && [ "$(printf '%s\n' "$resolved" "$default" | sort -V | head -1)" = "$resolved" ]
+}
+check "docs.yml builds MkDocs with a Python its lock supports" "default_python_fits_lock build-mkdocs mkdocs"
+check "docs.yml builds Sphinx with a Python its lock supports" "default_python_fits_lock build-sphinx sphinx"
+# uv drops back to releases from years ago when the newest one does not
+# support the oldest Python, and says nothing.
+check "the Sphinx lock holds one release of Sphinx" "[ \"\$(grep -c '^sphinx==' requirements/sphinx.txt)\" = 1 ]"
 
 echo ""
 echo "=== 16. Rust Coverage Engine ==="

@@ -132,7 +132,7 @@ Permissions to grant: `actions: read`, `contents: read`, `id-token: write`, `pag
 | `output-directory` | string | `''` | Output directory for built docs |
 | `build-command` | string | `''` | Shell run from working-directory before the upload (static only), to build the site in CI; set output-directory to what it writes. Runs with a read-only token and no secrets |
 | `setup-uv` | boolean | `false` | Set up Python (python-version) and uv before build-command (static only), for a site built from a uv project |
-| `python-version` | string | `3.12` | Python version (for Python docs) |
+| `python-version` | string | `''` | Python version (for Python docs). Empty means 3.13 for python-sphinx, whose locked tools need 3.13 or later, and 3.12 for everything else. |
 | `rust-version` | string | `nightly` | Rust toolchain version |
 | `cname` | string | `''` | Custom domain for GitHub Pages |
 | `redirect-crate` | string | `''` | Crate name for index.html redirect (Rust only) |

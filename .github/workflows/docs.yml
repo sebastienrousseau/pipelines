@@ -53,8 +53,11 @@ on:
         default: false
         type: boolean
       python-version:
-        description: 'Python version (for Python docs)'
-        default: '3.12'
+        description: >-
+          Python version (for Python docs). Empty means 3.13 for
+          python-sphinx, whose locked tools need 3.13 or later, and 3.12
+          for everything else.
+        default: ''
         type: string
       rust-version:
         description: 'Rust toolchain version'
@@ -219,7 +222,7 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: ${{ inputs.python-version || '3.12' }}
 
       # The hash-pinned requirements live in this repository's
       # requirements/ directory and are fetched at the exact commit of
@@ -274,7 +277,7 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: ${{ inputs.python-version || '3.13' }}
 
       # The hash-pinned requirements live in this repository's
       # requirements/ directory and are fetched at the exact commit of
@@ -329,7 +332,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: inputs.setup-uv
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: ${{ inputs.python-version || '3.12' }}
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         if: inputs.setup-uv

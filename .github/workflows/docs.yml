@@ -53,8 +53,11 @@ on:
         default: false
         type: boolean
       python-version:
-        description: 'Python version (for Python docs)'
-        default: '3.12'
+        description: >-
+          Python version (for Python docs). Empty means 3.13 for
+          python-sphinx, whose locked tools need 3.13 or later, and 3.12
+          for everything else.
+        default: ''
         type: string
       rust-version:
         description: 'Rust toolchain version'
@@ -174,7 +177,7 @@ jobs:
 
       - name: Install mdBook
         if: inputs.mdbook-version != ''
-        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: mdbook@${{ inputs.mdbook-version }}
 
@@ -219,7 +222,7 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: ${{ inputs.python-version || '3.12' }}
 
       # The hash-pinned requirements live in this repository's
       # requirements/ directory and are fetched at the exact commit of
@@ -274,7 +277,7 @@ jobs:
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: ${{ inputs.python-version || '3.13' }}
 
       # The hash-pinned requirements live in this repository's
       # requirements/ directory and are fetched at the exact commit of
@@ -329,9 +332,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: inputs.setup-uv
         with:
-          python-version: ${{ inputs.python-version }}
+          python-version: ${{ inputs.python-version || '3.12' }}
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: inputs.setup-uv
 
       # The caller's build command is data: it reaches the shell through

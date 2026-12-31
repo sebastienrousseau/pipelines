@@ -33,7 +33,9 @@ uv pip compile --universal --generate-hashes --python-version 3.11 --exclude-new
 Pick releases at least 14 days old: `--exclude-newer` is the date 14
 days before today. The locks resolve for Python 3.11 and later; 3.9 and
 3.10 are end-of-life and the fixed releases of several locked packages
-no longer support them. The
+no longer support them. `sphinx.txt` is the exception: it resolves for
+3.13 and later, because Sphinx 9.2.0, the first release that accepts a
+fixed docutils, needs it. The
 `ruff-version` and `mypy-version` defaults in `python-ci.yml` must match
 `requirements/ruff.txt` and `requirements/mypy.txt`; `tests/validate.sh`
 checks both.

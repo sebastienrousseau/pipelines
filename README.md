@@ -63,13 +63,13 @@ SHA of a release with its version as a comment:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
 ```
 
 A branch or tag can move under you; a commit cannot. Dependabot's
 `github-actions` ecosystem moves the SHA and the comment together when a
 release ships. Find a release's commit with
-`gh api repos/sebastienrousseau/pipelines/commits/v0.0.7 --jq .sha`.
+`gh api repos/sebastienrousseau/pipelines/commits/v0.0.8 --jq .sha`.
 
 Copy the templates for dependency updates and pull request labels:
 
@@ -107,7 +107,7 @@ permissions: {}
 
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     permissions:
       contents: read
     with:
@@ -116,7 +116,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   security:
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     permissions:
       contents: read
       security-events: write

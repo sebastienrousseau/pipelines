@@ -16,7 +16,7 @@ concurrency:
 jobs:
   # ─── CI ─────────────────────────────────────────────────────
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       run-coverage: true
       # runner: 'ubuntu-24.04-arm'  # 39% cheaper ARM64 runner
@@ -25,7 +25,7 @@ jobs:
 
   # ─── Security ──────────────────────────────────────────────
   security:
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       fail-on-vulnerability: true
 
@@ -33,7 +33,7 @@ jobs:
   docs:
     if: github.ref == 'refs/heads/main'
     needs: ci
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       type: rust
 
@@ -41,7 +41,7 @@ jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [ci, security]
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       language: rust
     secrets:
@@ -50,9 +50,9 @@ jobs:
   # ─── PR Labels ─────────────────────────────────────────────
   label:
     if: github.event_name == 'pull_request'
-    uses: sebastienrousseau/pipelines/.github/workflows/labeler.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/labeler.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
 
   # ─── Stale (scheduled only) ────────────────────────────────
   stale:
     if: github.event_name == 'schedule'
-    uses: sebastienrousseau/pipelines/.github/workflows/stale.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/stale.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8

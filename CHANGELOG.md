@@ -6,6 +6,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.9] - Unreleased
+
+### Changed
+
+- **`rust-ci.yml` measures coverage with tarpaulin's `llvm` engine by
+  default.** `ptrace`, the default until now, reports lines that ran as
+  missed. Above all it does not see a program that a test starts, as
+  the tests of a command line do. The same tests of sitemap-gen gave
+  63.47% (205 of 323 lines) with `ptrace` and 86.32% (284 of 329) with
+  `llvm`; staticweaver gave 95.15% and 95.96%. Expect a caller's number
+  to move once, for a single file also downwards, and look at its
+  threshold then.
+  `coverage-engine: ptrace` brings the old engine back; a caller that
+  already names an engine sees no change.
+- **`docs.yml` builds Sphinx sites on Python 3.13** when the caller
+  gives no `python-version`. MkDocs and static sites stay on 3.12.
+- Tool locks move to ruff 0.17.7 (also the `ruff-version` default),
+  poetry 2.5.3 and filelock 4.6.1, and the actions to codeql-action
+  4.39.6, install-action 2.91.1, setup-uv 10.4.2, setup-node 7.2.0 and
+  action-gh-release 3.0.6.
+
+### Fixed
+
+- **`docs.yml` can build a Sphinx site again.** Its lock held only
+  Sphinx 9.2.0, which needs Python 3.13, while the job ran on 3.12, so
+  `pip` found nothing to install. `tests/validate.sh` (section 15) now
+  compares the job's Python with the one the lock was resolved for.
+
+### Security
+
+- docutils moves from 0.22.4 to 0.23.2, for GHSA-v94f-35v7-v735 and
+  GHSA-c3cf-rq9c-2hg9, both fixed in 0.23.1. A caller that builds a
+  Sphinx site on 3.11 or 3.12 must move to 3.13: no older Sphinx
+  accepts the fixed docutils.
+
+### Documentation
+
+- The README, the caller guide, the examples and the workflows' usage
+  comments pin v0.0.8 (`bc5f32f`) instead of v0.0.7.
+
 ## [0.0.8] - 2026-12-17
 
 ### Added

@@ -14,7 +14,7 @@ release, with the release's version as a comment:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
 ```
 
 A branch or a tag can be moved to other code after you review it; a
@@ -28,7 +28,7 @@ by CI, fails if the README, this guide, the workflow comments or
 To find the commit of a release:
 
 ```bash
-gh api repos/sebastienrousseau/pipelines/commits/v0.0.7 --jq .sha
+gh api repos/sebastienrousseau/pipelines/commits/v0.0.8 --jq .sha
 ```
 
 An input listed below that is newer than the release you pin is not
@@ -50,7 +50,7 @@ to start the run. For example, for `release.yml`:
 ```yaml
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       language: python
     permissions:
@@ -132,7 +132,7 @@ Permissions to grant: `actions: read`, `contents: read`, `id-token: write`, `pag
 | `output-directory` | string | `''` | Output directory for built docs |
 | `build-command` | string | `''` | Shell run from working-directory before the upload (static only), to build the site in CI; set output-directory to what it writes. Runs with a read-only token and no secrets |
 | `setup-uv` | boolean | `false` | Set up Python (python-version) and uv before build-command (static only), for a site built from a uv project |
-| `python-version` | string | `3.12` | Python version (for Python docs) |
+| `python-version` | string | `''` | Python version (for Python docs). Empty means 3.13 for python-sphinx, whose locked tools need 3.13 or later, and 3.12 for everything else. |
 | `rust-version` | string | `nightly` | Rust toolchain version |
 | `cname` | string | `''` | Custom domain for GitHub Pages |
 | `redirect-crate` | string | `''` | Crate name for index.html redirect (Rust only) |
@@ -205,7 +205,7 @@ Permissions to grant: `contents: read`.
 | `python-versions` | string | `["3.11", "3.12"]` | JSON array of versions for matrix testing |
 | `run-mypy` | boolean | `true` | Run type checking |
 | `run-ruff` | boolean | `true` | Run ruff linting |
-| `ruff-version` | string | `0.17.6` | Pinned ruff version. With package-manager uv any version works and an empty string installs the latest release. pip and poetry install ruff from the hash-pinned requirements/ruff.txt, so they accept only the version locked there (the default). |
+| `ruff-version` | string | `0.17.7` | Pinned ruff version. With package-manager uv any version works and an empty string installs the latest release. pip and poetry install ruff from the hash-pinned requirements/ruff.txt, so they accept only the version locked there (the default). |
 | `mypy-version` | string | `2.4.1` | Pinned mypy version for package-manager pip, which installs it from the hash-pinned requirements/mypy.txt and accepts only the version locked there (the default). poetry and uv run the project's own mypy. |
 | `requirements-file` | string | `requirements-dev.txt` | Hash-pinned requirements file that package-manager pip installs before the project itself (with --no-deps). Generate it with `uv pip compile pyproject.toml --extra dev --universal --generate-hashes -o requirements-dev.txt`. |
 | `run-coverage` | boolean | `false` | Generate coverage report |
@@ -250,7 +250,7 @@ Permissions to grant: `contents: read`.
 | `run-cross-platform` | boolean | `false` | Run tests on macOS and Windows |
 | `coverage-exclude` | string | `''` | Files to exclude from coverage (comma-separated globs) |
 | `coverage-exclude-packages` | string | `''` | Comma-separated list of packages to exclude from coverage |
-| `coverage-engine` | string | `ptrace` | cargo-tarpaulin's engine: 'ptrace' (its Linux default) or 'llvm' (source-based coverage, the instrumentation cargo llvm-cov uses). |
+| `coverage-engine` | string | `llvm` | cargo-tarpaulin's engine: 'llvm' (source-based coverage, the instrumentation cargo llvm-cov uses) or 'ptrace' (the default up to v0.0.8, which reports lines that ran as missed). |
 | `runner` | string | `ubuntu-latest` | Runner label (e.g. ubuntu-latest, ubuntu-24.04-arm) |
 | `timeout-minutes` | number | `20` | Timeout for the main check job |
 

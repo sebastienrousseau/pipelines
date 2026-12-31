@@ -6,7 +6,7 @@
 # Usage:
 #   jobs:
 #     docker:
-#       uses: sebastienrousseau/pipelines/.github/workflows/docker.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+#       uses: sebastienrousseau/pipelines/.github/workflows/docker.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
 #       with:
 #         image-name: my-app
 
@@ -190,7 +190,7 @@ jobs:
 
       - name: Upload Trivy scan results
         if: inputs.push
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: 'trivy-results.sarif'
         continue-on-error: true

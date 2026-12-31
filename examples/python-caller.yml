@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/python-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       python-version: '3.12'
       package-manager: 'uv'
@@ -21,7 +21,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   security:
-    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/security.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       language: python
 
@@ -29,7 +29,7 @@ jobs:
   # Requires: configure Trusted Publisher on https://pypi.org/manage/project/.../settings/publishing/
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       language: python
     permissions:

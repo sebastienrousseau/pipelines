@@ -14,7 +14,7 @@ release, with the release's version as a comment:
 ```yaml
 jobs:
   ci:
-    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
 ```
 
 A branch or a tag can be moved to other code after you review it; a
@@ -28,7 +28,7 @@ by CI, fails if the README, this guide, the workflow comments or
 To find the commit of a release:
 
 ```bash
-gh api repos/sebastienrousseau/pipelines/commits/v0.0.7 --jq .sha
+gh api repos/sebastienrousseau/pipelines/commits/v0.0.8 --jq .sha
 ```
 
 An input listed below that is newer than the release you pin is not
@@ -50,7 +50,7 @@ to start the run. For example, for `release.yml`:
 ```yaml
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+    uses: sebastienrousseau/pipelines/.github/workflows/release.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       language: python
     permissions:

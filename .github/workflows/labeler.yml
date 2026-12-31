@@ -6,7 +6,7 @@
 # Usage:
 #   jobs:
 #     label:
-#       uses: sebastienrousseau/pipelines/.github/workflows/labeler.yml@45443f2297d42ff09ed0b1be4ecad4e17eb947e2 # v0.0.7
+#       uses: sebastienrousseau/pipelines/.github/workflows/labeler.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
 
 name: PR Labeler
 

@@ -12,9 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **`rust-ci.yml` measures coverage with tarpaulin's `llvm` engine by
   default.** `ptrace`, the default until now, reports lines that ran as
-  missed. The same tests of sitemap-gen gave 66.13% (205 of 310 lines)
-  with `ptrace` and 86.32% (284 of 329) with `llvm`. Expect a caller's
-  number to move once, and look at its threshold then.
+  missed. Above all it does not see a program that a test starts, as
+  the tests of a command line do. The same tests of sitemap-gen gave
+  63.47% (205 of 323 lines) with `ptrace` and 86.32% (284 of 329) with
+  `llvm`; staticweaver gave 95.15% and 95.96%. Expect a caller's number
+  to move once, for a single file also downwards, and look at its
+  threshold then.
   `coverage-engine: ptrace` brings the old engine back; a caller that
   already names an engine sees no change.
 - **`docs.yml` builds Sphinx sites on Python 3.13** when the caller
